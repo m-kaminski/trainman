@@ -1,0 +1,9 @@
+/build/
+/CMakeUserPresets.json
+/.cache/
+/.vscode/
+*.uf2
+*.elf
+*.bin
+*.hex
+*.map
