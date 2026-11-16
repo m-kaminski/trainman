@@ -1,18 +1,21 @@
 #include <array>
 #include <cstdint>
+#include <iostream>
 #include <cstdio>
+#include <memory>
 
 #include "pico/stdlib.h"
 #include "hardware/watchdog.h"
 #include "ethernet.h"
+#include "semaphore.h"
 
-extern "C" {
+extern "C"
+{
 #include "wizchip_conf.h"
 #include "w5500.h"
 #include "socket.h"
 #include "dhcp.h"
 }
-
 
 // --------------------------------------------------
 // Application entry point
@@ -25,28 +28,60 @@ int main()
     sleep_ms(3000);
 
     std::printf(
-        "\nTrainman C++ W5500 DHCP/UDP test\n"
-    );
+        "\nTrainman C++ W5500 DHCP/UDP test\n");
 
-    // Static storage keeps the network buffers
-    // out of the main stack.
-    static EthernetTest ethernet;
+    std::shared_ptr<trainman::server> ethernet(new trainman::w5500_ethernet_server);
     // Reset the MCU if the main loop stalls for 2 s.
     watchdog_enable(2000, true);
     std::uint32_t iteration = 0;
 
-    if (!ethernet.initialize()) {
+    if (!ethernet->initialize())
+    {
         std::printf("Ethernet initialization failed\n");
 
-        while (true) {
+        while (true)
+        {
             sleep_ms(1000);
         }
     }
 
-    while (true) {
+    trainman::semaphore s1;
+    while (true)
+    {
         watchdog_update();
 
-        ethernet.poll();
+        auto opt = ethernet->poll();
+
+        if (opt)
+        {
+            auto request = opt.value();
+            std::printf("Command: %c\n", request[0]);
+
+            switch (request[0])
+            {
+            case 'r':
+                s1.set_aspect(trainman::semaphore_aspect::red, false);
+                break;
+            case 'R':
+                s1.set_aspect(trainman::semaphore_aspect::red, true);
+                break;
+            case 'y':
+                s1.set_aspect(trainman::semaphore_aspect::yellow, false);
+                break;
+            case 'Y':
+                s1.set_aspect(trainman::semaphore_aspect::yellow, true);
+                break;
+            case 'g':
+                s1.set_aspect(trainman::semaphore_aspect::green, false);
+                break;
+            case 'G':
+                s1.set_aspect(trainman::semaphore_aspect::green, true);
+                break;
+            }
+
+            request.swap_ip();
+            ethernet->write(request);
+        }
 
         // Other Trainman subsystems could be
         // serviced here:
@@ -56,12 +91,12 @@ int main()
         // crossing.poll();
         // display.poll();
 
-	if (! (iteration % 1000)) {
-        std::printf(
-            "Heartbeat %lu\n",
-            static_cast<unsigned long>(iteration)
-        );
-	}
+        if (!(iteration % 1000))
+        {
+            std::cout << "Heartbeat: " << iteration / 1000 << ", "
+                      << "Semaphore: " << to_string(s1)
+                      << std::endl;
+        }
 
         ++iteration;
         sleep_ms(1);

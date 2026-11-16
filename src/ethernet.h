@@ -1,140 +1,183 @@
-
 #pragma once
 
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 
 #include "pico/time.h"
 
-extern "C" {
+extern "C"
+{
 #include "wizchip_conf.h"
 }
+namespace trainman
+{
+    static constexpr unsigned datagram_size = 256;
+    using ip_address = std::array<uint8_t, 4>;
+    using udp_port = uint16_t;
 
-class EthernetTest {
-public:
-    EthernetTest() = default;
+    class datagram
+    {
+    public:
+        datagram(ip_address _sender_ip, udp_port _sender_udp_port,
+                 ip_address _recipient_ip, udp_port _recipient_udp_port) : sender_ip(_sender_ip), sender_udp_port(_sender_udp_port),
+                                                                                       recipient_ip(_recipient_ip), recipient_udp_port(_recipient_udp_port) {}
+        uint8_t &operator[](std::size_t index)
+        {
+            return internal_buffer[index];
+        }
+        constexpr const uint8_t *data() const { return internal_buffer.data(); }
+        void swap_ip()
+        {
+            std::swap(sender_ip, recipient_ip);
+            std::swap(sender_udp_port, recipient_udp_port);
+        }
+        constexpr const ip_address get_recipent_ip() const { return recipient_ip; }
+        constexpr const ip_address get_sender_ip() const { return sender_ip; }
+        udp_port get_sender_udp_port() const { return sender_udp_port; }
+        udp_port get_recipient_udp_port() const { return recipient_udp_port; }
 
-    EthernetTest(const EthernetTest&) = delete;
-    EthernetTest& operator=(const EthernetTest&) = delete;
+    protected:
+        std::array<uint8_t, datagram_size> internal_buffer{};
+        ip_address sender_ip{};
+        udp_port sender_udp_port;
+        ip_address recipient_ip{};
+        udp_port recipient_udp_port;
+    };
 
-    bool initialize();
+    class server
+    {
+    public:
+        virtual bool initialize() = 0;
+        virtual std::optional<datagram> poll() = 0;
+        virtual bool write(const datagram &_datagram) = 0;
+        virtual bool ready() const = 0;
+    };
 
-    void poll();
+    class w5500_ethernet_server : public server
+    {
+    public:
+        w5500_ethernet_server() = default;
 
-    bool ready() const;
+        w5500_ethernet_server(const w5500_ethernet_server &) = delete;
+        w5500_ethernet_server &operator=(const w5500_ethernet_server &) = delete;
 
-private:
+        bool initialize();
 
-    // --------------------------------------------------
-    // Hardware configuration
-    // --------------------------------------------------
+        std::optional<datagram> poll();
 
-    static constexpr unsigned PinMiso = 16;
-    static constexpr unsigned PinCs   = 17;
-    static constexpr unsigned PinSck  = 18;
-    static constexpr unsigned PinMosi = 19;
-    static constexpr unsigned PinRst  = 20;
+        bool write(const datagram &_datagram);
 
-    static constexpr uint32_t SpiBaudrate = 4'000'000;
+        bool ready() const;
 
-    // --------------------------------------------------
-    // Network configuration
-    // --------------------------------------------------
+    private:
+        // --------------------------------------------------
+        // Hardware configuration
+        // --------------------------------------------------
 
-    static constexpr uint8_t UdpSocket  = 0;
-    static constexpr uint8_t DhcpSocket = 1;
+        static constexpr unsigned PinMiso = 16;
+        static constexpr unsigned PinCs = 17;
+        static constexpr unsigned PinSck = 18;
+        static constexpr unsigned PinMosi = 19;
+        static constexpr unsigned PinRst = 20;
 
-    static constexpr uint16_t UdpPort = 50000;
+        static constexpr uint32_t SpiBaudrate = 4'000'000;
 
-    static constexpr std::size_t BufferSize = 2048;
+        // --------------------------------------------------
+        // Network configuration
+        // --------------------------------------------------
 
-    // --------------------------------------------------
-    // Object state
-    // --------------------------------------------------
+        static constexpr uint8_t UdpSocket = 0;
+        static constexpr uint8_t DhcpSocket = 1;
 
-    wiz_NetInfo netInfo_{};
+        static constexpr uint16_t UdpPort = 50000;
 
-    alignas(4)
-    std::array<uint8_t, BufferSize> dhcpBuffer_{};
+        static constexpr std::size_t BufferSize = 2048;
 
-    std::array<uint8_t, BufferSize> udpBuffer_{};
+        // --------------------------------------------------
+        // Object state
+        // --------------------------------------------------
 
-    repeating_timer_t dhcpTimer_{};
+        wiz_NetInfo netInfo_{};
 
-    bool dhcpReady_ = false;
-    bool udpOpened_ = false;
-    bool reopenUdp_ = false;
+        alignas(4)
+            std::array<uint8_t, BufferSize> dhcpBuffer_{};
 
-    // Single-instance callback bridge for WIZnet.
-    inline static EthernetTest* instance_ = nullptr;
+        std::array<uint8_t, BufferSize> udpBuffer_{};
 
-    // --------------------------------------------------
-    // SPI callbacks
-    // --------------------------------------------------
+        repeating_timer_t dhcpTimer_{};
 
-    static void select();
+        bool dhcpReady_ = false;
+        bool udpOpened_ = false;
+        bool reopenUdp_ = false;
 
-    static void deselect();
+        // Single-instance callback bridge for WIZnet.
+        inline static w5500_ethernet_server *instance_ = nullptr;
 
-    static uint8_t readByte();
+        // --------------------------------------------------
+        // SPI callbacks
+        // --------------------------------------------------
 
-    static void writeByte(uint8_t value);
+        static void select();
 
-    static void readBurst(
-        uint8_t* buffer,
-        uint16_t length
-    );
+        static void deselect();
 
-    static void writeBurst(
-        uint8_t* buffer,
-        uint16_t length
-    );
+        static uint8_t readByte();
 
-    // --------------------------------------------------
-    // Hardware initialization
-    // --------------------------------------------------
+        static void writeByte(uint8_t value);
 
-    void generateMacAddress();
+        static void readBurst(
+            uint8_t *buffer,
+            uint16_t length);
 
-    bool initializeHardware();
+        static void writeBurst(
+            uint8_t *buffer,
+            uint16_t length);
 
-    static void waitForLink();
+        // --------------------------------------------------
+        // Hardware initialization
+        // --------------------------------------------------
 
-    // --------------------------------------------------
-    // DHCP
-    // --------------------------------------------------
+        void generateMacAddress();
 
-    void startDhcp();
+        bool initializeHardware();
 
-    static bool dhcpTimerCallback(
-        repeating_timer_t* timer
-    );
+        static void waitForLink();
 
-    static void dhcpAssignedCallback();
+        // --------------------------------------------------
+        // DHCP
+        // --------------------------------------------------
 
-    static void dhcpConflictCallback();
+        void startDhcp();
 
-    void applyDhcpConfiguration();
+        static bool dhcpTimerCallback(
+            repeating_timer_t *timer);
 
-    void handleDhcpConflict();
+        static void dhcpAssignedCallback();
 
-    // --------------------------------------------------
-    // UDP socket
-    // --------------------------------------------------
+        static void dhcpConflictCallback();
 
-    bool openUdpSocket();
+        void applyDhcpConfiguration();
 
-    void closeUdpSocket();
+        void handleDhcpConflict();
 
-    void pollUdp();
+        // --------------------------------------------------
+        // UDP socket
+        // --------------------------------------------------
 
-    // --------------------------------------------------
-    // Utilities
-    // --------------------------------------------------
+        bool openUdpSocket();
 
-    static void printIp(
-        const char* label,
-        const uint8_t* ip
-    );
-};
+        void closeUdpSocket();
+
+        std::optional<datagram> pollUdp();
+
+        // --------------------------------------------------
+        // Utilities
+        // --------------------------------------------------
+
+        static void printIp(
+            const char *label,
+            const uint8_t *ip);
+    };
+}

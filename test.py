@@ -2,8 +2,8 @@
 import socket
 import sys
 
-if len(sys.argv) != 2:
-    print(f"Usage: {sys.argv[0]} <pico-ip>")
+if len(sys.argv) != 3:
+    print(f"Usage: {sys.argv[0]} <pico-ip> <byte string>")
     sys.exit(1)
 
 pico_ip = sys.argv[1]
@@ -11,7 +11,9 @@ pico_port = 50000
 
 destination = (pico_ip, pico_port)
 
-payload = b"TRAINMAN UDP TEST"
+payload = bytearray(sys.argv[2],"utf-8")
+
+payload.extend(b"\x00" * (256 - len(payload)))
 
 with socket.socket(
     socket.AF_INET,
