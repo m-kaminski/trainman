@@ -4,65 +4,66 @@
 
 #include "pico/stdlib.h"
 #include "hardware/watchdog.h"
+#include "ethernet.h"
 
-namespace {
-
-constexpr unsigned heartbeat_led = PICO_DEFAULT_LED_PIN;
-
-enum class Aspect : std::uint8_t {
-    red,
-    yellow,
-    green
-};
-
-constexpr auto aspects = std::array{
-    Aspect::red,
-    Aspect::yellow,
-    Aspect::green
-};
-
-constexpr const char* to_string(Aspect aspect) noexcept {
-    switch (aspect) {
-        case Aspect::red:    return "red";
-        case Aspect::yellow: return "yellow";
-        case Aspect::green:  return "green";
-    }
-
-    return "unknown";
+extern "C" {
+#include "wizchip_conf.h"
+#include "w5500.h"
+#include "socket.h"
+#include "dhcp.h"
 }
 
-} // namespace
 
-int main() {
+// --------------------------------------------------
+// Application entry point
+// --------------------------------------------------
+
+int main()
+{
     stdio_init_all();
 
-    gpio_init(heartbeat_led);
-    gpio_set_dir(heartbeat_led, GPIO_OUT);
+    sleep_ms(3000);
 
-    std::printf("Railroad node starting\n");
+    std::printf(
+        "\nTrainman C++ W5500 DHCP/UDP test\n"
+    );
 
+    // Static storage keeps the network buffers
+    // out of the main stack.
+    static EthernetTest ethernet;
     // Reset the MCU if the main loop stalls for 2 s.
     watchdog_enable(2000, true);
-
     std::uint32_t iteration = 0;
-    bool led_state = false;
+
+    if (!ethernet.initialize()) {
+        std::printf("Ethernet initialization failed\n");
+
+        while (true) {
+            sleep_ms(1000);
+        }
+    }
 
     while (true) {
         watchdog_update();
 
-        led_state = !led_state;
-        gpio_put(heartbeat_led, led_state);
+        ethernet.poll();
 
-        const auto aspect =
-            aspects[iteration % aspects.size()];
+        // Other Trainman subsystems could be
+        // serviced here:
+        //
+        // trainDetector.poll();
+        // signals.poll();
+        // crossing.poll();
+        // display.poll();
 
+	if (! (iteration % 1000)) {
         std::printf(
-            "Heartbeat %lu, aspect=%s\n",
-            static_cast<unsigned long>(iteration),
-            to_string(aspect)
+            "Heartbeat %lu\n",
+            static_cast<unsigned long>(iteration)
         );
+	}
 
         ++iteration;
-        sleep_ms(500);
+        sleep_ms(1);
     }
 }

@@ -39,11 +39,19 @@ add_library(wiznet STATIC
     ${WIZNET_DIR}/Ethernet/wizchip_conf.c
     ${WIZNET_DIR}/Ethernet/socket.c
     ${WIZNET_DIR}/Ethernet/W5500/w5500.c
+
+
+    # DHCP client
+    ${WIZNET_DIR}/Internet/DHCP/dhcp.c
 )
 
 target_include_directories(wiznet PUBLIC
     ${WIZNET_DIR}/Ethernet
     ${WIZNET_DIR}/Ethernet/W5500
+
+
+    # DHCP headers
+    ${WIZNET_DIR}/Internet/DHCP
 )
 
 target_compile_definitions(wiznet PUBLIC
@@ -55,7 +63,8 @@ target_compile_definitions(wiznet PUBLIC
 # --------------------------------------------------
 
 add_executable(trainman
-    src/main.cpp
+  src/main.cpp
+  src/ethernet.cpp
 )
 
 target_include_directories(trainman PRIVATE
@@ -66,6 +75,7 @@ target_link_libraries(trainman PRIVATE
     pico_stdlib
     pico_time
     pico_sync
+    pico_unique_id
 
     hardware_gpio
     hardware_pwm
