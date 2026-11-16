@@ -65,6 +65,7 @@ target_compile_definitions(wiznet PUBLIC
 add_executable(trainman
   src/main.cpp
   src/ethernet.cpp
+  src/semaphore.cpp
 )
 
 target_include_directories(trainman PRIVATE

@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
-
+#include "server.h"
 #include "pico/time.h"
 
 extern "C"
@@ -13,47 +13,6 @@ extern "C"
 }
 namespace trainman
 {
-    static constexpr unsigned datagram_size = 256;
-    using ip_address = std::array<uint8_t, 4>;
-    using udp_port = uint16_t;
-
-    class datagram
-    {
-    public:
-        datagram(ip_address _sender_ip, udp_port _sender_udp_port,
-                 ip_address _recipient_ip, udp_port _recipient_udp_port) : sender_ip(_sender_ip), sender_udp_port(_sender_udp_port),
-                                                                                       recipient_ip(_recipient_ip), recipient_udp_port(_recipient_udp_port) {}
-        uint8_t &operator[](std::size_t index)
-        {
-            return internal_buffer[index];
-        }
-        constexpr const uint8_t *data() const { return internal_buffer.data(); }
-        void swap_ip()
-        {
-            std::swap(sender_ip, recipient_ip);
-            std::swap(sender_udp_port, recipient_udp_port);
-        }
-        constexpr const ip_address get_recipent_ip() const { return recipient_ip; }
-        constexpr const ip_address get_sender_ip() const { return sender_ip; }
-        udp_port get_sender_udp_port() const { return sender_udp_port; }
-        udp_port get_recipient_udp_port() const { return recipient_udp_port; }
-
-    protected:
-        std::array<uint8_t, datagram_size> internal_buffer{};
-        ip_address sender_ip{};
-        udp_port sender_udp_port;
-        ip_address recipient_ip{};
-        udp_port recipient_udp_port;
-    };
-
-    class server
-    {
-    public:
-        virtual bool initialize() = 0;
-        virtual std::optional<datagram> poll() = 0;
-        virtual bool write(const datagram &_datagram) = 0;
-        virtual bool ready() const = 0;
-    };
 
     class w5500_ethernet_server : public server
     {

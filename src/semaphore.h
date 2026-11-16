@@ -13,22 +13,6 @@ namespace trainman
         green = 3,
     };
 
-    constexpr const char *to_string(semaphore_aspect semaphore_aspect) noexcept
-    {
-        switch (semaphore_aspect)
-        {
-        case semaphore_aspect::undefined:
-            return "undefined";
-        case semaphore_aspect::red:
-            return "red";
-        case semaphore_aspect::yellow:
-            return "yellow";
-        case semaphore_aspect::green:
-            return "green";
-        }
-
-        return "unknown";
-    }
 
     class semaphore
     {
@@ -43,35 +27,11 @@ namespace trainman
         bool get_red() const { return red_on; }
         bool get_yellow() const { return yellow_on; }
         bool get_green() const { return green_on; }
-        bool set_aspect(semaphore_aspect aspect, bool state)
-        {
-
-            switch (aspect)
-            {
-            case semaphore_aspect::red:
-                red_on = state;
-                break;
-            case semaphore_aspect::yellow:
-                yellow_on = state;
-                break;
-            case semaphore_aspect::green:
-                green_on = state;
-                break;
-            default:
-                return false;
-            }
-            return true;
-        }
+        bool set_aspect(semaphore_aspect aspect, bool state);
     };
 
-    const std::string to_string(const semaphore &semaphore) noexcept
-    {
-
-        std::stringstream ss;
-        ss << "Red:" << (semaphore.get_red() ? "ON" : "OFF") << ","
-           << "Yellow:" << (semaphore.get_yellow() ? "ON" : "OFF") << ","
-           << "Green:" << (semaphore.get_green() ? "ON" : "OFF");
-        return ss.str();
-    }
 
 }
+
+    constexpr const char *to_string(trainman::semaphore_aspect semaphore_aspect) noexcept;
+    const std::string to_string(const trainman::semaphore &semaphore) noexcept;
