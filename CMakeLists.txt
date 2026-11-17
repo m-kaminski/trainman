@@ -1,106 +1,94 @@
+
 cmake_minimum_required(VERSION 3.21)
 
+# --------------------------------------------------
+# Platform selection
+# --------------------------------------------------
+
+set(TRAINMAN_TARGET "host" CACHE STRING
+    "Trainman build target: host or firmware"
+)
+
+set_property(
+    CACHE TRAINMAN_TARGET
+    PROPERTY STRINGS host firmware
+)
+
+# --------------------------------------------------
+# Toolchain configuration
+# Must happen before project()
+# --------------------------------------------------
+
+if(TRAINMAN_TARGET STREQUAL "firmware")
+
+    set(PICO_BOARD pico2 CACHE STRING "Pico board")
+
+
+    include(
+        "${PICO_SDK_PATH}/external/pico_sdk_import.cmake"
+            RESULT_VARIABLE IMPORT_RESULT
+        )
+        
+        message(STATUS "Import file: ${IMPORT_RESULT}")
+        message(STATUS "SDK path: ${PICO_SDK_PATH}")
+        message(STATUS "SDK init file: ${PICO_SDK_INIT_CMAKE_FILE}")
+        
+        if(COMMAND pico_sdk_init)
+            message(STATUS "pico_sdk_init IS DEFINED")
+        else()
+            message(FATAL_ERROR "pico_sdk_init IS NOT DEFINED")
+        endif()
+        
+elseif(NOT TRAINMAN_TARGET STREQUAL "host")
+
+    message(FATAL_ERROR
+        "Unknown TRAINMAN_TARGET: ${TRAINMAN_TARGET}"
+    )
+
+endif()
+
+# --------------------------------------------------
+# Project configuration
+# --------------------------------------------------
+
+project(trainman
+    VERSION 0.1.0
+    LANGUAGES C CXX ASM
+)
+
 set(CMAKE_C_STANDARD 11)
-set(CMAKE_CXX_STANDARD 20)
+
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-include(
-"${PICO_SDK_PATH}/external/pico_sdk_import.cmake"
-    RESULT_VARIABLE IMPORT_RESULT
-)
+# --------------------------------------------------
+# Platform initialization
+# --------------------------------------------------
 
-message(STATUS "Import file: ${IMPORT_RESULT}")
-message(STATUS "SDK path: ${PICO_SDK_PATH}")
-message(STATUS "SDK init file: ${PICO_SDK_INIT_CMAKE_FILE}")
-
-if(COMMAND pico_sdk_init)
-    message(STATUS "pico_sdk_init IS DEFINED")
+if(TRAINMAN_TARGET STREQUAL "firmware")
+    pico_sdk_init()
 else()
-    message(FATAL_ERROR "pico_sdk_init IS NOT DEFINED")
+    include(CTest)
 endif()
 
-
-project(trainman LANGUAGES C CXX ASM)
-
-pico_sdk_init()
-
 # --------------------------------------------------
-# WIZnet W5500 driver
+# Shared code
 # --------------------------------------------------
 
-set(WIZNET_DIR
-    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/ioLibrary_Driver
-)
-
-add_library(wiznet STATIC
-    ${WIZNET_DIR}/Ethernet/wizchip_conf.c
-    ${WIZNET_DIR}/Ethernet/socket.c
-    ${WIZNET_DIR}/Ethernet/W5500/w5500.c
-
-
-    # DHCP client
-    ${WIZNET_DIR}/Internet/DHCP/dhcp.c
-)
-
-target_include_directories(wiznet PUBLIC
-    ${WIZNET_DIR}/Ethernet
-    ${WIZNET_DIR}/Ethernet/W5500
-
-
-    # DHCP headers
-    ${WIZNET_DIR}/Internet/DHCP
-)
-
-target_compile_definitions(wiznet PUBLIC
-    _WIZCHIP_=5500
-)
+add_subdirectory(common)
 
 # --------------------------------------------------
-# Application
+# Platform-specific targets
 # --------------------------------------------------
 
-add_executable(trainman
-  src/main.cpp
-  src/w5500_ethernet.cpp
-  src/semaphore.cpp
-)
+if(TRAINMAN_TARGET STREQUAL "firmware")
 
-target_include_directories(trainman PRIVATE
-    include
-)
+    add_subdirectory(firmware)
 
-target_link_libraries(trainman PRIVATE
-    pico_stdlib
-    pico_time
-    pico_sync
-    pico_unique_id
+elseif(TRAINMAN_TARGET STREQUAL "host")
 
-    hardware_gpio
-    hardware_pwm
-    hardware_spi
-    hardware_i2c
-    hardware_uart
-    hardware_adc
-    hardware_irq
-    hardware_watchdog
+    add_subdirectory(host)
 
-    wiznet
-)
-
-target_compile_options(trainman PRIVATE
-    -Wall
-    -Wextra
-    -Wpedantic
-)
-
-# UART logging through the debug probe.
-pico_enable_stdio_uart(trainman 1)
-
-# Keep native USB available for other functionality.
-pico_enable_stdio_usb(trainman 0)
-
-# ELF, UF2, BIN, HEX, map file.
-pico_add_extra_outputs(trainman)
+endif()

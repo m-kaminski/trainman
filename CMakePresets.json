@@ -1,59 +1,113 @@
+
 {
   "version": 3,
+
   "cmakeMinimumRequired": {
-    "major": 3,
-    "minor": 21,
-    "patch": 0
+      "major": 3,
+      "minor": 21,
+      "patch": 0
   },
+
   "configurePresets": [
-    {
-      "name": "base",
-      "hidden": true,
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/${presetName}",
-      "cacheVariables": {
-        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      {
+          "name": "base",
+          "hidden": true,
+          "generator": "Ninja",
+          "binaryDir": "${sourceDir}/build/${presetName}",
+          "cacheVariables": {
+              "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+          }
+      },
+
+      {
+          "name": "firmware-base",
+          "hidden": true,
+          "inherits": "base",
+          "cacheVariables": {
+              "TRAINMAN_TARGET": "firmware",
+              "PICO_BOARD": "pico2"
+          }
+      },
+
+      {
+          "name": "host-base",
+          "hidden": true,
+          "inherits": "base",
+          "cacheVariables": {
+              "TRAINMAN_TARGET": "host",
+              "BUILD_TESTING": "ON"
+          }
+      },
+
+      {
+          "name": "pico2-debug",
+          "displayName": "Pico 2 Debug",
+          "inherits": "firmware-base",
+          "cacheVariables": {
+            "TRAINMAN_TARGET": "firmware",
+            "PICO_BOARD": "pico2",
+              "CMAKE_BUILD_TYPE": "Debug"
+          }
+      },
+
+      {
+          "name": "pico2-release",
+          "displayName": "Pico 2 Release",
+          "inherits": "firmware-base",
+          "cacheVariables": {
+            "TRAINMAN_TARGET": "firmware",
+            "PICO_BOARD": "pico2",
+              "CMAKE_BUILD_TYPE": "Release"
+          }
+      },
+
+      {
+          "name": "host-debug",
+          "displayName": "Native Host Debug",
+          "inherits": "host-base",
+          "cacheVariables": {
+            "TRAINMAN_TARGET": "host",
+              "CMAKE_BUILD_TYPE": "Debug"
+          }
+      },
+
+      {
+          "name": "host-release",
+          "displayName": "Native Host Release",
+          "inherits": "host-base",
+          "cacheVariables": {
+            "TRAINMAN_TARGET": "host",
+              "CMAKE_BUILD_TYPE": "Release"
+          }
       }
-    },
-    {
-      "name": "pico-debug",
-      "inherits": "base",
-      "cacheVariables": {
-        "PICO_BOARD": "pico",
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "pico2-debug",
-      "inherits": "base",
-      "cacheVariables": {
-        "PICO_BOARD": "pico2",
-        "PICO_COMPILER": "pico_arm_cortex_m33_gcc",
-        "CMAKE_BUILD_TYPE": "Debug"
-      }
-    },
-    {
-      "name": "pico2-release",
-      "inherits": "base",
-      "cacheVariables": {
-        "PICO_BOARD": "pico2",
-        "PICO_COMPILER": "pico_arm_cortex_m33_gcc",
-        "CMAKE_BUILD_TYPE": "Release"
-      }
-    }
   ],
+
   "buildPresets": [
-    {
-      "name": "pico-debug",
-      "configurePreset": "pico-debug"
-    },
-    {
-      "name": "pico2-debug",
-      "configurePreset": "pico2-debug"
-    },
-    {
-      "name": "pico2-release",
-      "configurePreset": "pico2-release"
-    }
+      {
+          "name": "pico2-debug",
+          "configurePreset": "pico2-debug"
+      },
+      {
+          "name": "pico2-release",
+          "configurePreset": "pico2-release"
+      },
+      {
+          "name": "host-debug",
+          "configurePreset": "host-debug"
+      },
+      {
+          "name": "host-release",
+          "configurePreset": "host-release"
+      }
+  ],
+
+  "testPresets": [
+      {
+          "name": "host-debug",
+          "configurePreset": "host-debug",
+          "output": {
+              "outputOnFailure": true
+          }
+      }
   ]
 }
