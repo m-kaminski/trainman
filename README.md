@@ -1,8 +1,18 @@
-# trainman
+# Trainman
 The Trainman Cometh
 
+My software for running model train layout
 
-For PICO:
+
+# Checkout Code:
+git clone --recurse-submodules git@github.com:m-kaminski/trainman.git
+
+If forget to recurse submodules, can do:
+git submodule update --init --recursive
+
+# Build And Run:
+
+## For PICO:
 
 Config command:
  cmake --preset pico2-debug     -DPICO_SDK_PATH="$PICO_SDK_PATH"     -DPICO_COMPILER=pico_arm_cortex_m33_gcc     -DPICO_TOOLCHAIN_PATH="$(dirname "$(dirname "$(command -v arm-none-eabi-gcc)")")"
@@ -19,7 +29,7 @@ Disconnect:
 Alt+X (on Linux) or Esc+X (on a Mac)
 
 
-For host side application:
+## For host side application:
 
 Config command:
 cmake --preset host-debug
@@ -32,3 +42,12 @@ Run:
 
 Invoke unit tests
 ctest --preset host-debug
+
+
+# Initial Set Up Of A Workstation For Developing
+
+## MacOS
+
+
+## Rocky Linux
+

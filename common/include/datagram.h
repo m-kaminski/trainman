@@ -1,35 +1,36 @@
 #pragma once
 #include "networking_primitives.h"
 #include "message.h"
-namespace trainman {
-
+namespace trainman
+{
 
     // structure always big endian on the wire
-    struct datagram_payload_struct {
-        uint32_t magic; // 0
-        uint32_t checksum; // 4: checksum of everything except the magic and checksum itself;
-        uint32_t message_code; // 8: message; 0=undefined, 1=hello
-        uint32_t reserved_12_15; // 12
+    struct datagram_payload_struct
+    {
+        uint32_t magic;           // 0
+        uint32_t checksum;        // 4: checksum of everything except the magic and checksum itself;
+        uint32_t message_code;    // 8: message; 0=undefined, 1=hello
+        uint32_t reserved_12_15;  // reserved
         uint64_t sequence_number; // 16-23: sequential number
-        uint32_t reserved_24_27;
-        uint32_t reserved_28_31;
-        uint32_t reserved_32_35;
-        uint32_t reserved_36_39;
-        uint32_t reserved_40_43;
-        uint32_t reserved_44_47;
-        uint32_t reserved_48_51;
-        uint32_t reserved_52_55;
-        uint32_t reserved_56_59;
-        uint32_t reserved_60_63;
-        message_union message;
-    } __attribute__((packed));
-    
+        uint32_t reserved_24_27;  // reserved
+        uint32_t reserved_28_31;  // reserved
+        uint32_t reserved_32_35;  // reserved
+        uint32_t reserved_36_39;  // reserved
+        uint32_t reserved_40_43;  // reserved
+        uint32_t reserved_44_47;  // reserved
+        uint32_t reserved_48_51;  // reserved
+        uint32_t reserved_52_55;  // reserved
+        uint32_t reserved_56_59;  // reserved
+        uint32_t reserved_60_63;  // reserved
+        message_union message;    // 192 bytes for actual message
+    } __attribute__((packed));    // total 256 bytes
+
     class datagram
     {
     public:
         datagram(ip_address _sender_ip, udp_port _sender_udp_port,
                  ip_address _recipient_ip, udp_port _recipient_udp_port) : sender_ip(_sender_ip), sender_udp_port(_sender_udp_port),
-                                                                                       recipient_ip(_recipient_ip), recipient_udp_port(_recipient_udp_port) {}
+                                                                           recipient_ip(_recipient_ip), recipient_udp_port(_recipient_udp_port) {}
         uint8_t &operator[](std::size_t index)
         {
             return internal_buffer[index];
@@ -45,7 +46,8 @@ namespace trainman {
         constexpr const ip_address get_sender_ip() const { return sender_ip; }
         udp_port get_sender_udp_port() const { return sender_udp_port; }
         udp_port get_recipient_udp_port() const { return recipient_udp_port; }
-        unsigned get_size() const {return default_datagram_size;}
+        unsigned get_size() const { return default_datagram_size; }
+
     protected:
         static constexpr unsigned default_datagram_size = 256;
 
