@@ -13,3 +13,22 @@ Build command:
 Flash command
  openocd     -f interface/cmsis-dap.cfg     -f target/rp2350.cfg     -c "adapter speed 5000"     -c "program build/pico2-debug/firmware/trainman.elf  verify reset exit"
 
+Connect to target:
+minicom -D /dev/ttyACM0 -b 115200 --metakey
+Disconnect:
+Alt+X (on Linux) or Esc+X (on a Mac)
+
+
+For host side application:
+
+Config command:
+cmake --preset host-debug
+
+Build command:
+cmake --build --preset host-debug
+
+Run:
+./build/host-debug/host/trainman_host
+
+Invoke unit tests
+ctest --preset host-debug

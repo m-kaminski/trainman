@@ -90,5 +90,6 @@ if(TRAINMAN_TARGET STREQUAL "firmware")
 elseif(TRAINMAN_TARGET STREQUAL "host")
 
     add_subdirectory(host)
+    add_subdirectory(test)
 
 endif()
