@@ -34,6 +34,39 @@ Disconnect:
 ` Alt+X  ` (on Linux) or `  Esc+X ` (on a Mac)
 
 
+Using step debugger:
+
+Start OpenOCD adapter in one window:
+```
+openocd \
+    -f interface/cmsis-dap.cfg \
+    -f target/rp2350.cfg \
+    -c "adapter speed 5000"
+```
+
+In the other window can use GDB:
+```
+arm-none-eabi-gdb program build/pico2-debug/firmware/trainman_firmware.elf
+
+target extended-remote localhost:3333
+
+monitor reset init
+
+load
+
+break main
+
+continue
+```
+
+To leave application running after disconnect:
+
+```
+monitor reset run
+detach
+quit
+```
+
 ## For host side application:
 
 Config command:
