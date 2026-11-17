@@ -12,32 +12,32 @@ namespace trainman
     // structure always big endian on the wire
     struct datagram_payload_struct
     {
-        uint32_t magic;           // 0-3
-        uint32_t checksum;        // 4-7: checksum of everything except the magic and checksum itself;
-        uint64_t version;         // 8-15: version
-        uint32_t message_code;    // 16-19: message; 0=undefined, 1=hello
-        uint64_t sequence_number; // 20-27: sequential number
-        uint32_t reserved_28_31;  // reserved
-        uint32_t reserved_32_35;  // reserved
-        uint32_t reserved_36_39;  // reserved
-        uint32_t reserved_40_43;  // reserved
-        uint32_t reserved_44_47;  // reserved
-        uint32_t reserved_48_51;  // reserved
-        uint32_t reserved_52_55;  // reserved
-        uint32_t reserved_56_59;  // reserved
-        uint8_t reserved_60;      // reserved
-        uint8_t reserved_61;      // reserved
-        uint8_t reserved_62;      // reserved
-        uint8_t format;           // host format or wire format - should be always 1
-        message_union message;    // 192 bytes for actual message
+        uint32_t magic;          // 0-3
+        uint32_t checksum;       // 4-7: checksum of everything except the magic and checksum itself;
+        uint64_t version;        // 8-15 version
+        uint32_t message_code;   // 16-19: message; 0=undefined, 1=hello
+        uint64_t seq_num;        // 20-27: sequential number
+        uint32_t reserved_28_31; // reserved
+        uint32_t reserved_32_35; // reserved
+        uint32_t reserved_36_39; // reserved
+        uint32_t reserved_40_43; // reserved
+        uint32_t reserved_44_47; // reserved
+        uint32_t reserved_48_51; // reserved
+        uint32_t reserved_52_55; // reserved
+        uint32_t reserved_56_59; // reserved
+        uint8_t reserved_60;     // reserved
+        uint8_t reserved_61;     // reserved
+        uint8_t reserved_62;     // reserved
+        uint8_t format;          // host format or wire format - should be always 1
+        message_union message;   // 192 bytes for actual message
 
         // mark message type, magic and calculate checksum
         void prepare(uint32_t _message_code);
         bool validate() const;
-        private:
-        uint32_t compute_checksum() const ;
-    } __attribute__((packed));    // total 256 bytes
 
+    private:
+        uint32_t compute_checksum() const;
+    } __attribute__((packed)); // total 256 bytes
 
     class datagram
     {

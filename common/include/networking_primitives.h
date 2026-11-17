@@ -18,4 +18,10 @@ namespace trainman {
         private:
         std::array<uint8_t, 4> bytes;
     };
+
+    // convert between little endian and native (on little endian system: no-op)
+        uint64_t to_from_wire(uint64_t v);
+
+    uint32_t to_from_wire(uint32_t v);
+    uint16_t to_from_wire(uint16_t v);
 }
