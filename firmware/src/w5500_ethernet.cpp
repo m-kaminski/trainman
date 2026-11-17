@@ -109,7 +109,7 @@ bool w5500_ethernet_server::write(const datagram &_datagram)
     const auto sent = ::sendto(
         UdpSocket,
         const_cast<uint8_t *>(_datagram.data()),
-        datagram_size,
+        _datagram.get_size(),
         const_cast<uint8_t *>(_datagram.get_recipent_ip().data()),
         _datagram.get_recipient_udp_port());
 

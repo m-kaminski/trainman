@@ -12,7 +12,8 @@ FetchContent_MakeAvailable(googletest)
 
 # Our own tests.
 add_executable(trainman_tests
-    semaphore_test.cpp
+semaphore_test.cpp
+datagram_test.cpp
 )
 
 target_link_libraries(trainman_tests PRIVATE

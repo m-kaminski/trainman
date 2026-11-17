@@ -8,6 +8,6 @@ int main()
 {
 
     trainman::semaphore s1;
-            std::cout << "Semaphore: " << s1
-                      << std::endl;
+    std::cout << "Semaphore: " << s1
+              << std::endl;
 }

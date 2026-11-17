@@ -1,7 +1,29 @@
 #pragma once
 #include "networking_primitives.h"
+#include "message.h"
 namespace trainman {
-    static constexpr unsigned datagram_size = 256;
+
+
+    // structure always big endian on the wire
+    struct datagram_payload_struct {
+        uint32_t magic; // 0
+        uint32_t checksum; // 4: checksum of everything except the magic and checksum itself;
+        uint32_t message_code; // 8: message; 0=undefined, 1=hello
+        uint32_t reserved_12_15; // 12
+        uint64_t sequence_number; // 16-23: sequential number
+        uint32_t reserved_24_27;
+        uint32_t reserved_28_31;
+        uint32_t reserved_32_35;
+        uint32_t reserved_36_39;
+        uint32_t reserved_40_43;
+        uint32_t reserved_44_47;
+        uint32_t reserved_48_51;
+        uint32_t reserved_52_55;
+        uint32_t reserved_56_59;
+        uint32_t reserved_60_63;
+        message_union message;
+    } __attribute__((packed));
+    
     class datagram
     {
     public:
@@ -18,13 +40,16 @@ namespace trainman {
             std::swap(sender_ip, recipient_ip);
             std::swap(sender_udp_port, recipient_udp_port);
         }
+
         constexpr const ip_address get_recipent_ip() const { return recipient_ip; }
         constexpr const ip_address get_sender_ip() const { return sender_ip; }
         udp_port get_sender_udp_port() const { return sender_udp_port; }
         udp_port get_recipient_udp_port() const { return recipient_udp_port; }
-
+        unsigned get_size() const {return default_datagram_size;}
     protected:
-        std::array<uint8_t, datagram_size> internal_buffer{};
+        static constexpr unsigned default_datagram_size = 256;
+
+        std::array<uint8_t, default_datagram_size> internal_buffer{};
         ip_address sender_ip{};
         udp_port sender_udp_port;
         ip_address recipient_ip{};
