@@ -3,6 +3,7 @@
 #include "pico/time.h"
 #include "pico/unique_id.h"
 #include "hardware/spi.h"
+#include <iostream>
 #include <array>
 #include <cstdint>
 #include <cstdio>
@@ -274,9 +275,9 @@ bool w5500_ethernet_server::initializeHardware()
     // Verify physical SPI connectivity.
     const auto version = getVERSIONR();
 
-    std::printf(
-        "W5500 VERSIONR: 0x%02X\n",
-        unsigned(version));
+    std::cout << 
+        "W5500 VERSION" << 
+        unsigned(version) << std::endl;;
 
     if (version != 0x04)
     {
@@ -500,28 +501,6 @@ std::optional<datagram> w5500_ethernet_server::pollUdp()
                     UdpPort);
     std::copy(udpBuffer_.data(), udpBuffer_.data() + received, &result[0]);
 
-/**/
-    // Echo the received payload back to sender.
-    /*
-    const auto sent = ::sendto(
-        UdpSocket,
-        udpBuffer_.data(),
-        static_cast<uint16_t>(received),
-        senderIp.data(),
-        senderPort);
-
-    if (sent < 0)
-    {
-        std::printf(
-            "sendto() failed: %ld\n",
-            static_cast<long>(sent));
-    }
-    else
-    {
-        std::printf(
-            "TX: %ld bytes\n",
-            static_cast<long>(sent));
-    }*/
 
     return result;
 }

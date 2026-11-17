@@ -27,8 +27,7 @@ int main()
 
     sleep_ms(3000);
 
-    std::printf(
-        "\nTrainman C++ W5500 DHCP/UDP test\n");
+    std::cout << "\nTrainman C++ W5500 DHCP/UDP test\n" << std::endl;
 
     std::shared_ptr<trainman::server> ethernet(new trainman::w5500_ethernet_server);
     // Reset the MCU if the main loop stalls for 2 s.
@@ -37,7 +36,7 @@ int main()
 
     if (!ethernet->initialize())
     {
-        std::printf("Ethernet initialization failed\n");
+        std::cout << "Ethernet initialization failed"  << std::endl;
 
         while (true)
         {
@@ -58,7 +57,7 @@ int main()
             auto request = opt.value();
             const trainman::datagram_payload_struct *msg = request.payload();
             
-            std::printf("Command: %c, Valid: %d\n", msg->message_code, msg->validate());
+            std::cout << "Command: " << msg->message_code << " Validation output: " << msg->validate() << std::endl;
             if (msg->message_code == (uint32_t)trainman::message_enum::set_train_semaphore) {
                 std::cout << "Setting Semaphore: " << msg->message.set_train_semaphore.get_semaphore_id()
                 << " Color: " << msg->message.set_train_semaphore.get_light_color()
