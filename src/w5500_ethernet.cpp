@@ -1,4 +1,4 @@
-#include "ethernet.h"
+#include "w5500_ethernet.h"
 #include "pico/stdlib.h"
 #include "pico/time.h"
 #include "pico/unique_id.h"

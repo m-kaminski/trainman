@@ -6,7 +6,7 @@
 
 #include "pico/stdlib.h"
 #include "hardware/watchdog.h"
-#include "ethernet.h"
+#include "w5500_ethernet.h"
 #include "semaphore.h"
 
 extern "C"
@@ -60,22 +60,22 @@ int main()
             switch (request[0])
             {
             case 'r':
-                s1.set_aspect(trainman::semaphore_aspect::red, false);
+                s1.set_aspect(trainman::semaphore_light_color::red, false);
                 break;
             case 'R':
-                s1.set_aspect(trainman::semaphore_aspect::red, true);
+                s1.set_aspect(trainman::semaphore_light_color::red, true);
                 break;
             case 'y':
-                s1.set_aspect(trainman::semaphore_aspect::yellow, false);
+                s1.set_aspect(trainman::semaphore_light_color::yellow, false);
                 break;
             case 'Y':
-                s1.set_aspect(trainman::semaphore_aspect::yellow, true);
+                s1.set_aspect(trainman::semaphore_light_color::yellow, true);
                 break;
             case 'g':
-                s1.set_aspect(trainman::semaphore_aspect::green, false);
+                s1.set_aspect(trainman::semaphore_light_color::green, false);
                 break;
             case 'G':
-                s1.set_aspect(trainman::semaphore_aspect::green, true);
+                s1.set_aspect(trainman::semaphore_light_color::green, true);
                 break;
             }
 
@@ -94,7 +94,7 @@ int main()
         if (!(iteration % 1000))
         {
             std::cout << "Heartbeat: " << iteration / 1000 << ", "
-                      << "Semaphore: " << to_string(s1)
+                      << "Semaphore: " << s1
                       << std::endl;
         }
 
