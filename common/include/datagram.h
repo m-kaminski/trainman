@@ -12,6 +12,8 @@ namespace trainman
     // structure always big endian on the wire
     struct datagram_payload_struct
     {
+        public:
+        datagram_payload_struct() {}
         uint32_t magic;          // 0-3
         uint32_t checksum;       // 4-7: checksum of everything except the magic and checksum itself;
         uint64_t version;        // 8-15 version

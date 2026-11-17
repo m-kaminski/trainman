@@ -46,6 +46,7 @@ int main()
     }
 
     trainman::train_semaphore s1;
+    
     while (true)
     {
         watchdog_update();
@@ -59,11 +60,12 @@ int main()
             
             std::printf("Command: %c, Valid: %d\n", msg->message_code, msg->validate());
             if (msg->message_code == (uint32_t)trainman::message_enum::set_train_semaphore) {
-                std::cout << "Setting train_semaphore" << (int)msg->message.set_train_semaphore.train_semaphore_id
-                << " Color: " << (int)msg->message.set_train_semaphore.color_id << "/" << (trainman::train_semaphore_light_color)(msg->message.set_train_semaphore.color_id)
-                << " Value: " << (int)msg->message.set_train_semaphore.state_id << std::endl;
+                std::cout << "Setting Semaphore: " << msg->message.set_train_semaphore.get_semaphore_id()
+                << " Color: " << msg->message.set_train_semaphore.get_light_color()
+                << " Value: " << msg->message.set_train_semaphore.get_light_state() << std::endl;
             
-                s1.set_aspect((trainman::train_semaphore_light_color)(msg->message.set_train_semaphore.color_id), msg->message.set_train_semaphore.state_id);
+                s1.set_aspect(msg->message.set_train_semaphore.get_light_color(), 
+                msg->message.set_train_semaphore.get_light_state().get_state());
             }
 
             request.swap_ip();

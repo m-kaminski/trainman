@@ -1,7 +1,8 @@
 #pragma once
 #include <cstdint>
 #include <array>
-
+#include "train_semaphore.h"
+#include "networking_primitives.h"
 namespace trainman
 {
     enum class message_enum : std::uint32_t
@@ -11,13 +12,34 @@ namespace trainman
         set_train_semaphore = 10,
     };
 
-    struct hello_struct
+    struct message_hello
     {
         char str[10];
     } __attribute__((packed));
 
-    struct set_train_semaphore_struct
+    struct message_set_train_semaphore
     {
+    public:
+    message_set_train_semaphore(){}
+        message_set_train_semaphore(uint32_t _train_semaphore_id, train_semaphore_light_color _color,
+                                    train_semaphore_light_state _state)
+            : train_semaphore_id(to_from_wire(_train_semaphore_id)),
+              color_id((uint8_t)_color),
+              state_id(_state.get_state() ? 1 : 0)
+        {
+        }
+
+        uint32_t get_semaphore_id() const {return to_from_wire(train_semaphore_id);}
+        train_semaphore_light_color get_light_color()const {
+            return (train_semaphore_light_color)color_id;
+        }
+        train_semaphore_light_state get_light_state()const {
+            train_semaphore_light_state result;
+            result.set_state(state_id != 0);
+            return result;
+        }
+
+    private:
         uint32_t train_semaphore_id;
         uint8_t color_id;
         uint8_t state_id;
@@ -25,8 +47,9 @@ namespace trainman
 
     union message_union
     {
+        message_union() {}
         std::array<uint8_t, 192> padding{}; // 64 * 3
-        hello_struct hello;
-        set_train_semaphore_struct set_train_semaphore;
+        message_hello hello;
+        message_set_train_semaphore set_train_semaphore;
     } __attribute__((packed));
 }

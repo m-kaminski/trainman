@@ -25,7 +25,7 @@ Flash command through Debug Link
  ```
    openocd \
        -f interface/cmsis-dap.cfg \
-       -f target/rp2350.cfg \ 
+       -f target/rp2350.cfg \
        -c "adapter speed 5000" \
        -c "program build/pico2-debug/firmware/trainman_firmware.elf verify reset exit" 
  ```

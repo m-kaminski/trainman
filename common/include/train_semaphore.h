@@ -11,12 +11,14 @@ namespace trainman
         red = 1,
         yellow = 2,
         green = 3,
+        max_value = 4
     };
 
     // looks like a wrapper for bool, but it will encompass unknown/undefined states later too
     class train_semaphore_light_state
     {
     public:
+        train_semaphore_light_state(bool _s) : state(_s) {}
         train_semaphore_light_state() : state(false) {}
         void set_state(bool _state) { state = _state; }
         bool get_state() const { return state; }
@@ -46,9 +48,11 @@ namespace trainman
         train_semaphore_light red;
         train_semaphore_light yellow;
         train_semaphore_light green;
+        uint32_t semaphore_id;
 
     public:
         train_semaphore();
+        train_semaphore(uint32_t _id);
 
         train_semaphore_light_state get_red() const { return red.get_state(); }
         train_semaphore_light_state get_yellow() const { return yellow.get_state(); }

@@ -31,7 +31,7 @@ private:
 bool udp_socket_client::initialize()
 {
     _fd = socket(AF_INET, SOCK_DGRAM, 0);
-     return (_fd>0);
+    return (_fd > 0);
 }
 std::optional<trainman::datagram> udp_socket_client::poll()
 {
@@ -136,25 +136,68 @@ bool udp_socket_client::ready() const
     return true;
 }
 
-int main(int argc, char ** argv)
+int main(int argc, char **argv)
 {
-    if (argc < 4) {
-        std::cout << "Usage: " << argv[0] << " <IP_ADDR> <color> <on/off>" <<std::endl;
+    if (argc < 4)
+    {
+        std::cout << "Usage: " << argv[0] << " <IP_ADDR> <color> <on/off>" << std::endl;
         return 1;
     }
-    trainman::ip_address i1, i2(argv[1]);
-    trainman::udp_port u1(20), u2(50000);
-    trainman::datagram d(i1,u1,i2,u2);
+    trainman::ip_address ip_addr(argv[1]);
+    trainman::udp_port udp_port(50000);
     trainman::datagram_payload_struct msg;
+
+    trainman::train_semaphore_light_color color_setting = trainman::train_semaphore_light_color::undefined;
+    trainman::train_semaphore_light_state state_setting;
+
+    // parse color
+    std::string color_str(argv[2]);
+    for (int i = 0; i < static_cast<int>(trainman::train_semaphore_light_color::max_value); ++i)
+    {
+        std::stringstream ss;
+        auto tmp_color = static_cast<trainman::train_semaphore_light_color>(i);
+        ss << tmp_color;
+        if (ss.str() == color_str)
+        {
+            color_setting = tmp_color;
+        }
+    }
+    if (color_setting == trainman::train_semaphore_light_color::undefined)
+    {
+        std::cout << "Incorrect color setting: " << color_str << std::endl;
+        return 1;
+    }
+
+    // parse state
+    std::string state_str(argv[3]);
+    if (state_str == "on")
+    {
+        state_setting.set_state(true);
+    }
+    else if (state_str == "off")
+    {
+        state_setting.set_state(false);
+    }
+    else
+    {
+        std::cout << "Incorrect state setting: " << state_setting << std::endl;
+        return 1;
+    }
+
+    // generate message
     msg.message_code = (uint32_t)trainman::message_enum::set_train_semaphore;
-    msg.message.set_train_semaphore.color_id = std::stoi(argv[2]);
-    msg.message.set_train_semaphore.state_id = std::stoi(argv[3]);
+    new (&msg.message.set_train_semaphore) trainman::message_set_train_semaphore(100,
+                                                                                 color_setting,
+                                                                                 state_setting);
+
+    // generate datagram
+    trainman::datagram d(ip_addr, udp_port, &msg);
+
+    // start client
     udp_socket_client c;
     c.initialize();
-    std::memcpy(const_cast<uint8_t*>(d.raw_data()), &msg, 256);
+    std::memcpy(const_cast<uint8_t *>(d.raw_data()), &msg, 256);
     c.write(d);
-    trainman::train_semaphore s1;
-    std::cout << "train_semaphore: " << s1
-              << std::endl;
-              return 0;
+    
+    return 0;
 }
