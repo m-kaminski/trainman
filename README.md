@@ -5,43 +5,48 @@ My software for running model train layout
 
 
 # Checkout Code:
-git clone --recurse-submodules git@github.com:m-kaminski/trainman.git
+Clone with dependent submodules
+` git clone --recurse-submodules git@github.com:m-kaminski/trainman.git `
 
 If forget to recurse submodules, can do:
-git submodule update --init --recursive
+` git submodule update --init --recursive `
 
 # Build And Run:
 
 ## For PICO:
 
 Config command:
- cmake --preset pico2-debug     -DPICO_SDK_PATH="$PICO_SDK_PATH"     -DPICO_COMPILER=pico_arm_cortex_m33_gcc     -DPICO_TOOLCHAIN_PATH="$(dirname "$(dirname "$(command -v arm-none-eabi-gcc)")")"
+ ` cmake --preset pico2-debug     -DPICO_SDK_PATH="$PICO_SDK_PATH"     -DPICO_COMPILER=pico_arm_cortex_m33_gcc     -DPICO_TOOLCHAIN_PATH="$(dirname "$(dirname "$(command -v arm-none-eabi-gcc)")")" `
 
 Build command:
  cmake --build --preset pico2-debug
 
-Flash command
- openocd     -f interface/cmsis-dap.cfg     -f target/rp2350.cfg     -c "adapter speed 5000"     -c "program build/pico2-debug/firmware/trainman.elf  verify reset exit"
+Flash command through Debug Link
+ ` openocd     -f interface/cmsis-dap.cfg     -f target/rp2350.cfg     -c "adapter speed 5000"     -c "program build/pico2-debug/firmware/trainman_firmware.elf  verify reset exit" `
+
+Flash command with BOOTSEL
+ ` picotool load -f build/pico2-debug/firmware/trainman_firmware.uf2 -vx `
+ (alternatively copy file to whatever is exposed as mass storage device)
 
 Connect to target:
-minicom -D /dev/ttyACM0 -b 115200 --metakey
+` minicom -D /dev/ttyACM0 -b 115200 --metakey `
 Disconnect:
-Alt+X (on Linux) or Esc+X (on a Mac)
+` Alt+X  ` (on Linux) or `  Esc+X ` (on a Mac)
 
 
 ## For host side application:
 
 Config command:
-cmake --preset host-debug
+` cmake --preset host-debug `
 
 Build command:
-cmake --build --preset host-debug
+` cmake --build --preset host-debug `
 
 Run:
-./build/host-debug/host/trainman_host
+` ./build/host-debug/host/trainman_host `
 
 Invoke unit tests
-ctest --preset host-debug
+` ctest --preset host-debug `
 
 
 # Initial Set Up Of A Workstation For Developing

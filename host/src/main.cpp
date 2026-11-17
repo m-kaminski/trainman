@@ -4,6 +4,7 @@
 #include <array>
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <sstream>
 
 #include <arpa/inet.h>
@@ -137,15 +138,20 @@ bool udp_socket_client::ready() const
 
 int main(int argc, char ** argv)
 {
-    if (argc < 2) {
+    if (argc < 4) {
         std::cout << "Usage: " << argv[0] << " <IP_ADDR> <color> <on/off>" <<std::endl;
         return 1;
     }
     trainman::ip_address i1, i2(argv[1]);
     trainman::udp_port u1(20), u2(50000);
     trainman::datagram d(i1,u1,i2,u2);
+    trainman::datagram_payload_struct msg;
+    msg.message_code = (uint32_t)trainman::message_enum::set_semaphore;
+    msg.message.set_semaphore.color_id = std::stoi(argv[2]);
+    msg.message.set_semaphore.state_id = std::stoi(argv[3]);
     udp_socket_client c;
     c.initialize();
+    std::memcpy(const_cast<uint8_t*>(d.data()), &msg, 256);
     c.write(d);
     trainman::semaphore s1;
     std::cout << "Semaphore: " << s1

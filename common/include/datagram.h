@@ -45,6 +45,7 @@ namespace trainman
         datagram(ip_address _sender_ip, udp_port _sender_udp_port,
                  ip_address _recipient_ip, udp_port _recipient_udp_port) : sender_ip(_sender_ip), sender_udp_port(_sender_udp_port),
                                                                            recipient_ip(_recipient_ip), recipient_udp_port(_recipient_udp_port) {}
+         datagram(ip_address _recipient_ip, udp_port _recipient_udp_port) :recipient_ip(_recipient_ip), recipient_udp_port(_recipient_udp_port) {}
         uint8_t &operator[](std::size_t index)
         {
             return internal_buffer[index];

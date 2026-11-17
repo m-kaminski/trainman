@@ -55,28 +55,14 @@ int main()
         if (opt)
         {
             auto request = opt.value();
-            std::printf("Command: %c\n", request[0]);
-
-            switch (request[0])
-            {
-            case 'r':
-                s1.set_aspect(trainman::semaphore_light_color::red, false);
-                break;
-            case 'R':
-                s1.set_aspect(trainman::semaphore_light_color::red, true);
-                break;
-            case 'y':
-                s1.set_aspect(trainman::semaphore_light_color::yellow, false);
-                break;
-            case 'Y':
-                s1.set_aspect(trainman::semaphore_light_color::yellow, true);
-                break;
-            case 'g':
-                s1.set_aspect(trainman::semaphore_light_color::green, false);
-                break;
-            case 'G':
-                s1.set_aspect(trainman::semaphore_light_color::green, true);
-                break;
+            const trainman::datagram_payload_struct *msg = (const trainman::datagram_payload_struct*)(request.data());
+            std::printf("Command: %c\n", msg->message_code);
+            if (msg->message_code == (uint32_t)trainman::message_enum::set_semaphore) {
+                std::cout << "Setting semaphore" << (int)msg->message.set_semaphore.semaphore_id
+                << " Color: " << (int)msg->message.set_semaphore.color_id << "/" << (trainman::semaphore_light_color)(msg->message.set_semaphore.color_id)
+                << " Value: " << (int)msg->message.set_semaphore.state_id << std::endl;
+            
+                s1.set_aspect((trainman::semaphore_light_color)(msg->message.set_semaphore.color_id), msg->message.set_semaphore.state_id);
             }
 
             request.swap_ip();
