@@ -12,20 +12,48 @@ namespace trainman
         hello = 1,
         // request to monitor state of module; Sent by orchestrator. Module sends sensor states,
         // logs and heartbeats to the monitoring client. Only one monitoring client per server
-        // is supported
+        // is supported. Note: Monitoring is not indefinite; Mesage needs to be sent in regular intervals
+        // as a "keep alive"
         monitor = 2, 
         // heartbeat message 
-        heartbeat = 3, 
+        heartbeat = 3,
+        // Sent by monitored module as a notice that (unless further "monitor" message is received), monitoring
+        // (sending status updates) will soon cease
+        monitor_expiry_notice = 4,
         // configure module (module boots up stateless, each with the same firmware image and no sto)
         configure_module = 4, 
+        // command to set a single light on a single semaphore
         set_train_semaphore = 10,
+
+        // entire state of a semaphore (single or a set?)
         train_semaphore_status = 11,
         ir_sensor_status = 12,
     };
 
+
     struct message_hello
     {
         char str[10];
+    } __attribute__((packed));
+
+    struct message_monitor
+    {
+
+    } __attribute__((packed));
+
+    struct message_heartbeat
+    {
+
+    } __attribute__((packed));
+
+    struct message_monitor_expiry_notice
+    {
+
+    } __attribute__((packed));
+
+    struct message_configure_module
+    {
+
     } __attribute__((packed));
 
     struct message_set_train_semaphore
@@ -72,12 +100,21 @@ namespace trainman
         } lights[3];
     } __attribute__((packed));
 
+    struct message_ir_sensor_status {
+
+    } __attribute__((packed));
+
     union message_union
     {
         message_union() {}
         std::array<uint8_t, 192> padding{}; // 64 * 3
         message_hello hello;
+        message_monitor monitor;
+        message_heartbeat heartbeat;
+        message_monitor_expiry_notice monitor_expiry_notice;
+        message_configure_module configure_module;
         message_set_train_semaphore set_train_semaphore;
         message_train_semaphore_status train_semaphore_status;
+        message_ir_sensor_status ir_sensor_status;
     } __attribute__((packed));
 }
