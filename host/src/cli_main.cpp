@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstring>
 #include <sstream>
+#include "version.h"
 
 #include <arpa/inet.h>
 #include <sys/socket.h>
@@ -23,6 +24,10 @@ int main(int argc, char **argv)
         std::cout << "Usage: " << argv[0] << " <IP_ADDR> <color> <on/off>" << std::endl;
         return 1;
     }
+
+    trainman::version::print_header("CLI Command Client");
+
+
     trainman::ip_address ip_addr(argv[1]);
     trainman::udp_port udp_port(50000);
     trainman::datagram_payload_struct msg;

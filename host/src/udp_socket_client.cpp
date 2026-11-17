@@ -15,7 +15,6 @@
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <unistd.h>
-#include "version.h"
 
 bool trainman::udp_socket_client::initialize()
 {
@@ -24,7 +23,6 @@ bool trainman::udp_socket_client::initialize()
 }
 std::optional<trainman::datagram> trainman::udp_socket_client::poll()
 {
-    trainman::version::print_header("CLI Command Client");
 
     std::array<std::uint8_t, 256> buffer{};
 
