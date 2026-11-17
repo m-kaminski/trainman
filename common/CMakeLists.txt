@@ -1,5 +1,6 @@
 add_library(trainman_common STATIC
-    src/semaphore.cpp
+src/semaphore.cpp
+src/networking_primitives.cpp
 )
 
 target_include_directories(trainman_common PUBLIC

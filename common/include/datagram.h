@@ -21,9 +21,23 @@ namespace trainman
         uint32_t reserved_48_51;  // reserved
         uint32_t reserved_52_55;  // reserved
         uint32_t reserved_56_59;  // reserved
-        uint32_t reserved_60_63;  // reserved
+        uint8_t reserved_60;      // reserved
+        uint8_t reserved_61;      // reserved
+        uint8_t reserved_62;      // reserved
+        uint8_t format;           // host format or wire format
         message_union message;    // 192 bytes for actual message
     } __attribute__((packed));    // total 256 bytes
+
+/*
+    // convert datagram to wire format ; no-op if already in wire format
+    void convert_datagram_to_wire(datagram_payload_struct & d);
+
+    // convert datagram to host format ; no-op if already in host format
+    void convert_datagram_to_host(datagram_payload_struct & d);
+
+    // validate datagram (magic, checksum, valid message code)
+    bool validate_datagram(datagram_payload_struct & d);
+*/
 
     class datagram
     {
@@ -35,15 +49,15 @@ namespace trainman
         {
             return internal_buffer[index];
         }
-        constexpr const uint8_t *data() const { return internal_buffer.data(); }
+         const uint8_t *data() const { return internal_buffer.data(); }
         void swap_ip()
         {
             std::swap(sender_ip, recipient_ip);
             std::swap(sender_udp_port, recipient_udp_port);
         }
 
-        constexpr const ip_address get_recipent_ip() const { return recipient_ip; }
-        constexpr const ip_address get_sender_ip() const { return sender_ip; }
+         const ip_address get_recipent_ip() const { return recipient_ip; }
+         const ip_address get_sender_ip() const { return sender_ip; }
         udp_port get_sender_udp_port() const { return sender_udp_port; }
         udp_port get_recipient_udp_port() const { return recipient_udp_port; }
         unsigned get_size() const { return default_datagram_size; }
