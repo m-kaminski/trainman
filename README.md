@@ -16,7 +16,13 @@ If forget to recurse submodules, can do:
 ## For PICO:
 
 Config command:
- ` cmake --preset pico2-debug -DPICO_SDK_PATH="$PICO_SDK_PATH" -DPICO_COMPILER=pico_arm_cortex_m33_gcc     -DPICO_TOOLCHAIN_PATH="$(dirname "$(dirname "$(command -v arm-none-eabi-gcc)")")" `
+  ```
+ cmake \
+    --preset pico2-debug \
+    -DPICO_SDK_PATH="$PICO_SDK_PATH" \
+    -DPICO_COMPILER=pico_arm_cortex_m33_gcc \
+    -DPICO_TOOLCHAIN_PATH="$(dirname "$(dirname "$(command -v arm-none-eabi-gcc)")")" 
+ ```
 
 Build command:
  ` cmake --build --preset pico2-debug `
@@ -36,10 +42,9 @@ Flash command with BOOTSEL
  ```
  (alternatively copy file to whatever is exposed as mass storage device)
 
-Connect to target:
-` minicom -D /dev/ttyACM0 -b 115200 --metakey `
-Disconnect:
-` Alt+X  ` (on Linux) or `  Esc+X ` (on a Mac)
+Connect to target: ` minicom -D /dev/ttyACM0 -b 115200 --metakey `
+
+Disconnect: `  Alt+X  ` (on Linux) or `  Esc+X ` (on a Mac)
 
 
 ### Using step debugger:
@@ -78,16 +83,30 @@ quit
 ## For host side application:
 
 Config command:
-` cmake --preset host-debug `
+```
+  cmake --preset host-debug 
+```
 
 Build command:
-` cmake --build --preset host-debug `
+```
+ cmake --build --preset host-debug 
+```
 
-Run:
-` ./build/host-debug/host/trainman_host `
+Run CLI:
+```
+ ./build/host-debug/host/trainman_cli x.x.x.x yellow off
+```
+
+
+Run Orchestrator:
+```
+ ./build/host-debug/host/trainman_orchestrator
+```
 
 Invoke unit tests
-` ctest --preset host-debug `
+```
+ ctest --preset host-debug
+```
 
 
 # Initial Set Up Of A Workstation For Developing

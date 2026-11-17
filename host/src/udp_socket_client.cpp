@@ -15,6 +15,7 @@
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <unistd.h>
+#include "version.h"
 
 bool trainman::udp_socket_client::initialize()
 {
@@ -23,7 +24,34 @@ bool trainman::udp_socket_client::initialize()
 }
 std::optional<trainman::datagram> trainman::udp_socket_client::poll()
 {
-    return std::nullopt;
+    trainman::version::print_header("CLI Command Client");
+
+    std::array<std::uint8_t, 256> buffer{};
+
+    const auto received = ::recv(
+        _fd,
+        buffer.data(),
+        buffer.size(),
+        0);
+
+    if (received < 0)
+    {    
+        if (errno != EAGAIN)
+            std::cout <<  "Failure to Recv: " << received << " Errno: " << errno << std::endl;
+        return std::nullopt;
+    }
+
+    std::cout <<  "Received" << received << " bytes" << std::endl;
+
+
+    trainman::ip_address ip_addr;
+    trainman::udp_port udp_port;
+    // avoid uninitialized soon
+    datagram result(ip_addr, udp_port,ip_addr, udp_port);
+    std::copy(buffer.data(), buffer.data() + received, &result[0]);
+
+
+    return result;
 }
 bool trainman::udp_socket_client::write(const trainman::datagram &_datagram)
 {
@@ -98,25 +126,6 @@ bool trainman::udp_socket_client::write(const trainman::datagram &_datagram)
         return 1;
     }
 
-    std::array<std::uint8_t, 256> buffer{};
-
-    const auto received = ::recv(
-        _fd,
-        buffer.data(),
-        buffer.size(),
-        0);
-
-    if (received < 0)
-    {
-        std::perror("recv");
-        return 1;
-    }
-
-    std::printf(
-        "Received %zd bytes\n",
-        received);
-
-    std::printf("PASS: Trainman UDP round trip\n");
     return true;
 }
 bool trainman::udp_socket_client::ready() const

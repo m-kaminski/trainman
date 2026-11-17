@@ -3,6 +3,7 @@
 #include <iostream>
 #include <cstdio>
 #include <memory>
+#include "version.h"
 
 #include "pico/stdlib.h"
 #include "hardware/watchdog.h"
@@ -26,8 +27,7 @@ int main()
     stdio_init_all();
 
     sleep_ms(3000);
-
-    std::cout << "\nTrainman C++ W5500 DHCP/UDP test\n" << std::endl;
+    trainman::version::print_header("Embedded MCU Firmware");
 
     std::shared_ptr<trainman::server> ethernet(new trainman::w5500_ethernet_server);
     // Reset the MCU if the main loop stalls for 2 s.
@@ -36,7 +36,7 @@ int main()
 
     if (!ethernet->initialize())
     {
-        std::cout << "Ethernet initialization failed"  << std::endl;
+        std::cout << "Ethernet initialization failed" << std::endl;
 
         while (true)
         {
@@ -45,7 +45,8 @@ int main()
     }
 
     trainman::train_semaphore s1;
-    
+    std::optional<std::pair<trainman::ip_address, trainman::udp_port>> monitor;
+
     while (true)
     {
         watchdog_update();
@@ -56,15 +57,21 @@ int main()
         {
             auto request = opt.value();
             const trainman::datagram_payload_struct *msg = request.payload();
-            
+
             std::cout << "Command: " << msg->message_code << " Validation output: " << msg->validate() << std::endl;
-            if (msg->message_code == (uint32_t)trainman::message_enum::set_train_semaphore) {
+            if (msg->message_code == (uint32_t)trainman::message_enum::set_train_semaphore)
+            {
                 std::cout << "Setting Semaphore: " << msg->message.set_train_semaphore.get_semaphore_id()
-                << " Color: " << msg->message.set_train_semaphore.get_light_color()
-                << " Value: " << msg->message.set_train_semaphore.get_light_state() << std::endl;
-            
-                s1.set_aspect(msg->message.set_train_semaphore.get_light_color(), 
-                msg->message.set_train_semaphore.get_light_state().get_state());
+                          << " Color: " << msg->message.set_train_semaphore.get_light_color()
+                          << " Value: " << msg->message.set_train_semaphore.get_light_state() << std::endl;
+
+                s1.set_aspect(msg->message.set_train_semaphore.get_light_color(),
+                              msg->message.set_train_semaphore.get_light_state().get_state());
+            }
+            if (msg->message_code == (uint32_t)trainman::message_enum::monitor)
+            {
+                std::cout << "Initiate monitoring for client" << std::endl;
+                monitor = std::make_pair(request.get_sender_ip(), request.get_sender_udp_port());
             }
 
             request.swap_ip();
@@ -84,6 +91,20 @@ int main()
             std::cout << "Heartbeat: " << iteration / 1000 << ", "
                       << "train_semaphore: " << s1
                       << std::endl;
+
+            if (monitor)
+            {
+                auto ip_udp = monitor.value();
+                trainman::datagram_payload_struct msg;
+
+                // generate message
+                msg.message_code = (uint32_t)trainman::message_enum::heartbeat;
+                new (&msg.message.heartbeat) trainman::message_heartbeat;
+                msg.message.heartbeat.heartbeat_ctr = iteration;
+                // generate datagram
+                trainman::datagram d(ip_udp.first, ip_udp.second, &msg);
+                ethernet->write(d);
+            }
         }
 
         ++iteration;

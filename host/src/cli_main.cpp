@@ -76,7 +76,6 @@ int main(int argc, char **argv)
     // start client
     trainman::udp_socket_client c;
     c.initialize();
-    std::memcpy(const_cast<uint8_t *>(d.raw_data()), &msg, 256);
     c.write(d);
     
     return 0;

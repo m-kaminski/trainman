@@ -1,0 +1,63 @@
+#include <iostream>
+#include "train_semaphore.h"
+#include "version.h"
+#include "udp_socket_client.h"
+#include <array>
+#include <cstdint>
+#include <cstdio>
+#include <cstring>
+#include <sstream>
+
+#include <arpa/inet.h>
+#include <sys/socket.h>
+#include <sys/time.h>
+#include <unistd.h>
+
+// --------------------------------------------------
+// Application entry point
+// --------------------------------------------------
+
+int main(int argc, char **argv)
+{
+    if (argc < 2)
+    {
+        std::cout << "Usage: " << argv[0] << " <IP_ADDR>" << std::endl;
+        return 1;
+    }
+
+    trainman::version::print_header("Orchestration Software");
+
+    trainman::ip_address ip_addr(argv[1]);
+    trainman::udp_port udp_port(50000);
+    trainman::datagram_payload_struct msg;
+
+    // generate message
+    msg.message_code = (uint32_t)trainman::message_enum::monitor;
+    new (&msg.message.set_train_semaphore) trainman::message_monitor;
+
+    // generate datagram
+    trainman::datagram d(ip_addr, udp_port, &msg);
+
+    // start client
+    trainman::udp_socket_client client;
+    client.initialize();
+    client.write(d);
+
+    while (true)
+    {
+        auto opt = client.poll();
+
+        if (opt)
+        {
+            auto request = opt.value();
+            const trainman::datagram_payload_struct *msg = request.payload();
+
+            if (msg->message_code == (uint32_t)trainman::message_enum::heartbeat)
+            {
+                std::cout << "Received HBT: " << msg->message.heartbeat.heartbeat_ctr << std::endl;
+            }
+        }
+    }
+
+    return 0;
+}

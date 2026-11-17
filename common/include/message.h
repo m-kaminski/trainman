@@ -43,7 +43,7 @@ namespace trainman
 
     struct message_heartbeat
     {
-
+        uint32_t heartbeat_ctr;
     } __attribute__((packed));
 
     struct message_monitor_expiry_notice
