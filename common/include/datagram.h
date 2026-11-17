@@ -6,16 +6,17 @@
 
 namespace trainman
 {
+    static constexpr unsigned default_datagram_size = 256;
+    static constexpr unsigned datagram_magic_number = 0x14351435;
 
     // structure always big endian on the wire
     struct datagram_payload_struct
     {
-        uint32_t magic;           // 0
-        uint32_t checksum;        // 4: checksum of everything except the magic and checksum itself;
-        uint32_t message_code;    // 8: message; 0=undefined, 1=hello
-        uint32_t reserved_12_15;  // reserved
-        uint64_t sequence_number; // 16-23: sequential number
-        uint32_t reserved_24_27;  // reserved
+        uint32_t magic;           // 0-3
+        uint32_t checksum;        // 4-7: checksum of everything except the magic and checksum itself;
+        uint64_t version;         // 8-15: version
+        uint32_t message_code;    // 16-19: message; 0=undefined, 1=hello
+        uint64_t sequence_number; // 20-27: sequential number
         uint32_t reserved_28_31;  // reserved
         uint32_t reserved_32_35;  // reserved
         uint32_t reserved_36_39;  // reserved
@@ -27,13 +28,16 @@ namespace trainman
         uint8_t reserved_60;      // reserved
         uint8_t reserved_61;      // reserved
         uint8_t reserved_62;      // reserved
-        uint8_t format;           // host format or wire format
+        uint8_t format;           // host format or wire format - should be always 1
         message_union message;    // 192 bytes for actual message
 
-        bool validate();
+        // mark message type, magic and calculate checksum
+        void prepare(uint32_t _message_code);
+        bool validate() const;
+        private:
+        uint32_t compute_checksum() const ;
     } __attribute__((packed));    // total 256 bytes
 
-    static constexpr unsigned default_datagram_size = 256;
 
     class datagram
     {

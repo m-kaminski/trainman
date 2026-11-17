@@ -1,5 +1,5 @@
 #include <iostream>
-#include "semaphore.h"
+#include "train_semaphore.h"
 #include "client.h"
 #include <array>
 #include <cstdint>
@@ -100,7 +100,7 @@ bool udp_socket_client::write(const trainman::datagram &_datagram)
 
     const auto sent = ::send(
         _fd,
-        _datagram.data(),
+        _datagram.raw_data(),
         _datagram.get_size(),
         0);
 
@@ -146,15 +146,15 @@ int main(int argc, char ** argv)
     trainman::udp_port u1(20), u2(50000);
     trainman::datagram d(i1,u1,i2,u2);
     trainman::datagram_payload_struct msg;
-    msg.message_code = (uint32_t)trainman::message_enum::set_semaphore;
-    msg.message.set_semaphore.color_id = std::stoi(argv[2]);
-    msg.message.set_semaphore.state_id = std::stoi(argv[3]);
+    msg.message_code = (uint32_t)trainman::message_enum::set_train_semaphore;
+    msg.message.set_train_semaphore.color_id = std::stoi(argv[2]);
+    msg.message.set_train_semaphore.state_id = std::stoi(argv[3]);
     udp_socket_client c;
     c.initialize();
-    std::memcpy(const_cast<uint8_t*>(d.data()), &msg, 256);
+    std::memcpy(const_cast<uint8_t*>(d.raw_data()), &msg, 256);
     c.write(d);
-    trainman::semaphore s1;
-    std::cout << "Semaphore: " << s1
+    trainman::train_semaphore s1;
+    std::cout << "train_semaphore: " << s1
               << std::endl;
               return 0;
 }

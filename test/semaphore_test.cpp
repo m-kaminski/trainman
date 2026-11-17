@@ -1,16 +1,14 @@
 #include <gtest/gtest.h>
 
-#include "semaphore.h"
 
-#include <array>
 #include <cstdint>
+#include "../common/include/train_semaphore.h"
 
 
 
-TEST(SemaphoreTest, SemaphoreDefault)
+TEST(train_semaphoreTest, train_semaphoreDefault)
 {
-
-    trainman::semaphore s1;
+    trainman::train_semaphore s1;
     std::stringstream ss;
     ss << s1;
     std::cout << ss.str() << std::endl;
@@ -19,12 +17,12 @@ TEST(SemaphoreTest, SemaphoreDefault)
 }
 
 
-TEST(SemaphoreTest, SemaphoreYellowTrue)
+TEST(train_semaphoreTest, train_semaphoreYellowTrue)
 {
 
-    trainman::semaphore s1;
+    trainman::train_semaphore s1;
     std::stringstream ss;
-    s1.set_aspect(trainman::semaphore_light_color::yellow, true);
+    s1.set_aspect(trainman::train_semaphore_light_color::yellow, true);
     ss << s1;
     std::cout << ss.str() << std::endl;
     assert(ss.str() == "red:off,yellow:on,green:off");

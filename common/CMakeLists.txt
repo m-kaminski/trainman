@@ -1,5 +1,5 @@
 add_library(trainman_common STATIC
-src/semaphore.cpp
+src/train_semaphore.cpp
 src/datagram.cpp
 src/networking_primitives.cpp
 )

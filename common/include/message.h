@@ -8,7 +8,7 @@ namespace trainman
     {
         undefined = 0,
         hello = 1,
-        set_semaphore = 10,
+        set_train_semaphore = 10,
     };
 
     struct hello_struct
@@ -16,9 +16,9 @@ namespace trainman
         char str[10];
     } __attribute__((packed));
 
-    struct set_semaphore_struct
+    struct set_train_semaphore_struct
     {
-        uint32_t semaphore_id;
+        uint32_t train_semaphore_id;
         uint8_t color_id;
         uint8_t state_id;
     } __attribute__((packed));
@@ -27,6 +27,6 @@ namespace trainman
     {
         std::array<uint8_t, 192> padding{}; // 64 * 3
         hello_struct hello;
-        set_semaphore_struct set_semaphore;
+        set_train_semaphore_struct set_train_semaphore;
     } __attribute__((packed));
 }
