@@ -8,9 +8,19 @@ namespace trainman
     enum class message_enum : std::uint32_t
     {
         undefined = 0,
+        // test command; Any part of the system can send hello message and it's echoed back
         hello = 1,
+        // request to monitor state of module; Sent by orchestrator. Module sends sensor states,
+        // logs and heartbeats to the monitoring client. Only one monitoring client per server
+        // is supported
+        monitor = 2, 
+        // heartbeat message 
+        heartbeat = 3, 
+        // configure module (module boots up stateless, each with the same firmware image and no sto)
+        configure_module = 4, 
         set_train_semaphore = 10,
         train_semaphore_status = 11,
+        ir_sensor_status = 12,
     };
 
     struct message_hello

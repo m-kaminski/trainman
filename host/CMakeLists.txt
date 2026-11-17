@@ -1,5 +1,6 @@
 add_executable(trainman_host
-    src/main.cpp
+src/main.cpp
+src/udp_socket_client.cpp
 )
 
 target_link_libraries(trainman_host PRIVATE
