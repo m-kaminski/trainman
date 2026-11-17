@@ -6,7 +6,7 @@
 
 #include "pico/stdlib.h"
 #include "hardware/watchdog.h"
-#include "w5500_ethernet.h"
+#include "w5500_ethernet_server.h"
 #include "semaphore.h"
 
 extern "C"
@@ -55,8 +55,9 @@ int main()
         if (opt)
         {
             auto request = opt.value();
-            const trainman::datagram_payload_struct *msg = (const trainman::datagram_payload_struct*)(request.data());
-            std::printf("Command: %c\n", msg->message_code);
+            const trainman::datagram_payload_struct *msg = request.payload();
+            
+            std::printf("Command: %c, Valid: %d\n", msg->message_code, msg->validate());
             if (msg->message_code == (uint32_t)trainman::message_enum::set_semaphore) {
                 std::cout << "Setting semaphore" << (int)msg->message.set_semaphore.semaphore_id
                 << " Color: " << (int)msg->message.set_semaphore.color_id << "/" << (trainman::semaphore_light_color)(msg->message.set_semaphore.color_id)

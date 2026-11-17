@@ -26,51 +26,48 @@ bool trainman::semaphore::set_aspect(semaphore_light_color _color, bool _state)
     }
     return true;
 }
-namespace {
-
-const std::string to_string(trainman::semaphore_light_color semaphore_light_color) noexcept
+namespace
 {
-    switch (semaphore_light_color)
+
+    const std::string to_string(trainman::semaphore_light_color semaphore_light_color) noexcept
     {
-    case trainman::semaphore_light_color::undefined:
-        return "undefined";
-    case trainman::semaphore_light_color::red:
-        return "red";
-    case trainman::semaphore_light_color::yellow:
-        return "yellow";
-    case trainman::semaphore_light_color::green:
-        return "green";
+        switch (semaphore_light_color)
+        {
+        case trainman::semaphore_light_color::undefined:
+            return "undefined";
+        case trainman::semaphore_light_color::red:
+            return "red";
+        case trainman::semaphore_light_color::yellow:
+            return "yellow";
+        case trainman::semaphore_light_color::green:
+            return "green";
+        }
+
+        return "unknown";
+    }
+}
+
+namespace trainman
+{
+
+    std::ostream &operator<<(std::ostream &os, const trainman::semaphore_light_color semaphore_light_color)
+    {
+        return os << to_string(semaphore_light_color);
     }
 
-    return "unknown";
-}
-}
+    std::ostream &operator<<(std::ostream &os, const trainman::semaphore_light_state light_state)
+    {
+        return os << (light_state.get_state() ? "on" : "off");
+    }
 
-namespace trainman {
+    std::ostream &operator<<(std::ostream &os, const trainman::semaphore_light light)
+    {
+        return os << (light.get_color()) << ':' << light.get_state();
+    }
 
-std::ostream &operator<<(std::ostream &os, const trainman::semaphore_light_color semaphore_light_color)
-{
-    return os << to_string(semaphore_light_color);
-}
-
-std::ostream &operator<<(std::ostream &os, const trainman::semaphore_light_state light_state)
-{
-    return os << (light_state.get_state() ? "on" : "off");
-}
-
-std::ostream &operator<<(std::ostream &os, const trainman::semaphore_light light)
-{
-    return os << (light.get_color()) << ':' << light.get_state();
-}
-
-std::ostream &operator<<(std::ostream &os,
-                         const trainman::semaphore &semaphore)
-{
-    return os << semaphore.red << "," << semaphore.yellow << "," << semaphore.green;
-/*
-    return os << "OSO Red:" << (semaphore.get_red() ? "ON" : "OFF") << ","
-              << "Yellow:" << (semaphore.get_yellow() ? "ON" : "OFF") << ","
-              << "Green:" << (semaphore.get_green() ? "ON" : "OFF");
-              */
-}
+    std::ostream &operator<<(std::ostream &os,
+                             const trainman::semaphore &semaphore)
+    {
+        return os << semaphore.red << "," << semaphore.yellow << "," << semaphore.green;
+    }
 }

@@ -1,5 +1,6 @@
 add_library(trainman_common STATIC
 src/semaphore.cpp
+src/datagram.cpp
 src/networking_primitives.cpp
 )
 
@@ -8,5 +9,5 @@ target_include_directories(trainman_common PUBLIC
 )
 
 target_compile_features(trainman_common PUBLIC
-    cxx_std_17
+    cxx_std_20
 )

@@ -1,6 +1,9 @@
 #pragma once
 #include "networking_primitives.h"
 #include "message.h"
+#include <array>
+#include <algorithm>
+
 namespace trainman
 {
 
@@ -26,50 +29,56 @@ namespace trainman
         uint8_t reserved_62;      // reserved
         uint8_t format;           // host format or wire format
         message_union message;    // 192 bytes for actual message
+
+        bool validate();
     } __attribute__((packed));    // total 256 bytes
 
-/*
-    // convert datagram to wire format ; no-op if already in wire format
-    void convert_datagram_to_wire(datagram_payload_struct & d);
-
-    // convert datagram to host format ; no-op if already in host format
-    void convert_datagram_to_host(datagram_payload_struct & d);
-
-    // validate datagram (magic, checksum, valid message code)
-    bool validate_datagram(datagram_payload_struct & d);
-*/
+    static constexpr unsigned default_datagram_size = 256;
 
     class datagram
     {
     public:
         datagram(ip_address _sender_ip, udp_port _sender_udp_port,
-                 ip_address _recipient_ip, udp_port _recipient_udp_port) : sender_ip(_sender_ip), sender_udp_port(_sender_udp_port),
-                                                                           recipient_ip(_recipient_ip), recipient_udp_port(_recipient_udp_port) {}
-         datagram(ip_address _recipient_ip, udp_port _recipient_udp_port) :recipient_ip(_recipient_ip), recipient_udp_port(_recipient_udp_port) {}
+                 ip_address _recipient_ip, udp_port _recipient_udp_port)
+            : sender_ip(_sender_ip), sender_udp_port(_sender_udp_port),
+              recipient_ip(_recipient_ip), recipient_udp_port(_recipient_udp_port) {}
+
+        datagram(ip_address _recipient_ip, udp_port _recipient_udp_port)
+            : recipient_ip(_recipient_ip), recipient_udp_port(_recipient_udp_port) {}
+
+        datagram(ip_address _recipient_ip, udp_port _recipient_udp_port,
+                 trainman::datagram_payload_struct *_payload)
+            : recipient_ip(_recipient_ip), recipient_udp_port(_recipient_udp_port)
+        {
+            std::copy_n((uint8_t *)_payload, internal_buffer.size(), internal_buffer.begin());
+        }
+
         uint8_t &operator[](std::size_t index)
         {
             return internal_buffer[index];
         }
-         const uint8_t *data() const { return internal_buffer.data(); }
+
+        const uint8_t *raw_data() const { return internal_buffer.data(); }
+        uint8_t *raw_data() { return internal_buffer.data(); }
+        const datagram_payload_struct *payload() { return (const trainman::datagram_payload_struct *)internal_buffer.data(); }
+
         void swap_ip()
         {
             std::swap(sender_ip, recipient_ip);
             std::swap(sender_udp_port, recipient_udp_port);
         }
 
-         const ip_address get_recipent_ip() const { return recipient_ip; }
-         const ip_address get_sender_ip() const { return sender_ip; }
+        const ip_address get_recipent_ip() const { return recipient_ip; }
+        const ip_address get_sender_ip() const { return sender_ip; }
         udp_port get_sender_udp_port() const { return sender_udp_port; }
         udp_port get_recipient_udp_port() const { return recipient_udp_port; }
         unsigned get_size() const { return default_datagram_size; }
 
     protected:
-        static constexpr unsigned default_datagram_size = 256;
-
-        std::array<uint8_t, default_datagram_size> internal_buffer{};
         ip_address sender_ip{};
         udp_port sender_udp_port;
         ip_address recipient_ip{};
         udp_port recipient_udp_port;
+        std::array<uint8_t, default_datagram_size> internal_buffer{};
     };
 }

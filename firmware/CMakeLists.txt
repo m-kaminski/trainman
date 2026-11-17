@@ -32,7 +32,7 @@ target_compile_definitions(wiznet PUBLIC
 
 add_executable(trainman_firmware
     src/main.cpp
-    src/w5500_ethernet.cpp
+    src/w5500_ethernet_server.cpp
 )
 
 target_include_directories(trainman_firmware PRIVATE

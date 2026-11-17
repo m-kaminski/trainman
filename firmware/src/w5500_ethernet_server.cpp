@@ -1,4 +1,4 @@
-#include "w5500_ethernet.h"
+#include "w5500_ethernet_server.h"
 #include "pico/stdlib.h"
 #include "pico/time.h"
 #include "pico/unique_id.h"
@@ -108,7 +108,7 @@ bool w5500_ethernet_server::write(const datagram &_datagram)
     // Echo the received payload back to sender.
     const auto sent = ::sendto(
         UdpSocket,
-        const_cast<uint8_t *>(_datagram.data()),
+        const_cast<uint8_t *>(_datagram.raw_data()),
         _datagram.get_size(),
         const_cast<uint8_t *>(_datagram.get_recipent_ip().data()),
         _datagram.get_recipient_udp_port());
