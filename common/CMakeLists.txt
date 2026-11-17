@@ -9,5 +9,5 @@ target_include_directories(trainman_common PUBLIC
 )
 
 target_compile_features(trainman_common PUBLIC
-    cxx_std_20
+    cxx_std_23
 )

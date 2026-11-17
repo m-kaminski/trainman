@@ -21,6 +21,7 @@ void trainman::datagram_payload_struct::prepare(uint32_t _message_code)
 
 uint32_t trainman::datagram_payload_struct::compute_checksum() const
 {
-    uint32_t *ptr = (uint32_t *)(this);
+    uint8_t *ptr8 = (uint8_t*)(this);
+    uint32_t *ptr = (uint32_t *)(ptr8);
     return std::accumulate(ptr + 2, ptr + 64, 0, std::bit_xor<>());
 }

@@ -22,7 +22,7 @@ target_link_libraries(trainman_tests PRIVATE
 )
 
 target_compile_features(trainman_tests PRIVATE
-    cxx_std_17
+    cxx_std_23
 )
 
 # Automatically register individual GoogleTest
