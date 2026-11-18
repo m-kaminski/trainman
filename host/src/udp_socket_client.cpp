@@ -3,54 +3,69 @@
 #include <iostream>
 #include "train_semaphore.h"
 #include "udp_socket_client.h"
+#include <algorithm>
 
 #include "client.h"
 #include <array>
 #include <cstdint>
 #include <cstdio>
-#include <cstring>
 #include <sstream>
 
 #include <arpa/inet.h>
 #include <sys/socket.h>
 #include <sys/time.h>
-#include <unistd.h>
+
+#if defined(__linux__)
+constexpr int option = IP_PKTINFO;
+#elif defined(__APPLE__)
+constexpr int option = IP_RECVDSTADDR;
+#else
+#error Unsupported platform
+#endif
 
 bool trainman::udp_socket_client::initialize()
 {
     _fd = socket(AF_INET, SOCK_DGRAM, 0);
     return (_fd > 0);
 }
+
 std::optional<trainman::datagram> trainman::udp_socket_client::poll()
 {
 
     std::array<std::uint8_t, 256> buffer{};
 
-    const auto received = ::recv(
+    sockaddr_in sender{};
+    socklen_t sender_len = sizeof(sender);
+    ssize_t received = recvfrom(
         _fd,
         buffer.data(),
         buffer.size(),
-        0);
+        0,
+        reinterpret_cast<sockaddr *>(&sender),
+        &sender_len);
 
     if (received < 0)
-    {    
+    {
         if (errno != EAGAIN)
-            std::cout <<  "Failure to Recv: " << received << " Errno: " << errno << std::endl;
+            std::cout << "Failure to Recvfrom: " << received << " Errno: " << errno << std::endl;
         return std::nullopt;
     }
 
-    std::cout <<  "Received" << received << " bytes" << std::endl;
+    /// find out what the sender's IP address is
+    uint8_t *arr_ptr = reinterpret_cast<uint8_t *>(&sender.sin_addr);
 
+    trainman::ip_address sender_ip_addr(std::array<uint8_t, 4>{arr_ptr[0], arr_ptr[1], arr_ptr[2], arr_ptr[3]});
+    trainman::udp_port sender_udp_port(ntohs(sender.sin_port));
 
-    trainman::ip_address ip_addr;
-    trainman::udp_port udp_port;
-    // avoid uninitialized soon
-    datagram result(ip_addr, udp_port,ip_addr, udp_port);
+    std::cout << "Received " << received << " bytes from "
+              << sender_ip_addr.str() << ':' << sender_udp_port << std::endl;
+
+    // One pair should actually be initialized with our receiving address...
+    datagram result(sender_ip_addr, sender_udp_port, sender_ip_addr, sender_udp_port);
     std::copy(buffer.data(), buffer.data() + received, &result[0]);
-
-
     return result;
 }
+
 bool trainman::udp_socket_client::write(const trainman::datagram &_datagram)
 {
 
@@ -65,8 +80,7 @@ bool trainman::udp_socket_client::write(const trainman::datagram &_datagram)
             &timeout,
             sizeof(timeout)) < 0)
     {
-
-        std::perror("setsockopt");
+        std::cout << "Failed to set receive timeout" << std::endl;
         return 1;
     }
 
@@ -83,9 +97,8 @@ bool trainman::udp_socket_client::write(const trainman::datagram &_datagram)
             &destination.sin_addr) != 1)
     {
 
-        std::fprintf(
-            stderr,
-            "Invalid IPv4 address\n");
+        std::cout << "Invalid IPv4 address: "
+                  << _datagram.get_recipent_ip().str() << std::endl;
 
         return 1;
     }
@@ -97,20 +110,11 @@ bool trainman::udp_socket_client::write(const trainman::datagram &_datagram)
             reinterpret_cast<sockaddr *>(&destination),
             sizeof(destination)) < 0)
     {
-
-        std::perror("connect");
+        std::cout << "failed to connect to " << _datagram.get_recipent_ip().str() << ":" << _datagram.get_recipient_udp_port() << std::endl;
         return 1;
     }
 
-    // Serialize using our common library.
-    // const auto packet =
-    //   protocol::encode(request);
-
-    std::printf(
-        "Sending %u bytes to %s:%u\n",
-        _datagram.get_size(),
-        _datagram.get_recipent_ip().str().c_str(),
-        unsigned(_datagram.get_recipient_udp_port()));
+    std::cout << "Sending " << _datagram.get_size() << "bytes datagram to " << _datagram.get_recipent_ip().str() << ":" << _datagram.get_recipient_udp_port() << std::endl;
 
     const auto sent = ::send(
         _fd,
@@ -120,7 +124,7 @@ bool trainman::udp_socket_client::write(const trainman::datagram &_datagram)
 
     if (sent != static_cast<ssize_t>(_datagram.get_size()))
     {
-        std::perror("send");
+        std::cout << "Failed to send datagram. Sent: " << sent << " Expected: " << _datagram.get_size() << std::endl;
         return 1;
     }
 

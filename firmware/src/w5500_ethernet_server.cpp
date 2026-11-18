@@ -38,8 +38,7 @@ bool w5500_ethernet_server::initialize()
             nullptr,
             &dhcpTimer_))
     {
-
-        std::printf("Failed to create DHCP timer\n");
+        std::cout << "Failed to create DHCP timer" << std::endl;
         return false;
     }
 
@@ -60,7 +59,7 @@ std::optional<datagram> w5500_ethernet_server::poll()
         status == DHCP_STOPPED)
     {
 
-        std::printf("DHCP failed; restarting\n");
+        std::cout << "DHCP failed; restarting" << std::endl;
 
         closeUdpSocket();
 
@@ -116,23 +115,13 @@ bool w5500_ethernet_server::write(const datagram &_datagram)
 
     if (sent < 0)
     {
-        std::printf(
-            "sendto() failed: %ld\n",
-            static_cast<long>(sent));
+        std::cout << "sendto() failed: " << sent << std::endl;
 
         return false;
     }
     else
     {
-        std::printf(
-            "TX: %ld bytes to\n",
-            static_cast<long>(sent));
-                        printIp("IP address", const_cast<uint8_t *>(_datagram.get_recipent_ip().data()));
-
-
-        std::printf(
-            "Port: %d \n",
-            _datagram.get_recipient_udp_port());
+        std::cout << "Sent " << sent << " bytes to " << _datagram.get_recipent_ip().str() << ":" << _datagram.get_recipient_udp_port() << std::endl;
         return true;
     }
 }
@@ -209,14 +198,14 @@ void w5500_ethernet_server::generateMacAddress()
 
     netInfo_.dhcp = NETINFO_DHCP;
 
-    std::printf(
-        "MAC: %02X:%02X:%02X:%02X:%02X:%02X\n",
-        unsigned(netInfo_.mac[0]),
-        unsigned(netInfo_.mac[1]),
-        unsigned(netInfo_.mac[2]),
-        unsigned(netInfo_.mac[3]),
-        unsigned(netInfo_.mac[4]),
-        unsigned(netInfo_.mac[5]));
+    std::cout << "Generated MAC address from board ID: "
+              << std::hex << unsigned(netInfo_.mac[0])
+              << ":" << unsigned(netInfo_.mac[1])
+              << ":" << unsigned(netInfo_.mac[2])
+              << ":" << unsigned(netInfo_.mac[3])
+              << ":" << unsigned(netInfo_.mac[4])
+              << ":" << unsigned(netInfo_.mac[5])
+              << std::dec << std::endl;
 }
 
 // --------------------------------------------------
@@ -275,13 +264,13 @@ bool w5500_ethernet_server::initializeHardware()
     // Verify physical SPI connectivity.
     const auto version = getVERSIONR();
 
-    std::cout << 
-        "W5500 VERSION" << 
-        unsigned(version) << std::endl;;
+    std::cout << "W5500 VERSION" << unsigned(version) << std::endl;
+    ;
 
     if (version != 0x04)
     {
-        std::printf("SPI communication failed\n");
+        std::cout << "W5500 VERSION mismatch: expected 0x04, got 0x" << std::hex << unsigned(version)
+                  << "SPI communication failed" << std::dec << std::endl;
         return false;
     }
 
@@ -297,8 +286,7 @@ bool w5500_ethernet_server::initializeHardware()
             txSizes.data(),
             rxSizes.data()) != 0)
     {
-
-        std::printf("W5500 init failed\n");
+        std::cout << "W5500 init failed" << std::endl;
         return false;
     }
 
@@ -314,7 +302,7 @@ bool w5500_ethernet_server::initializeHardware()
 
 void w5500_ethernet_server::waitForLink()
 {
-    std::printf("Waiting for Ethernet link...\n");
+    std::cout << "Waiting for Ethernet link..." << std::endl;
 
     while (!(getPHYCFGR() & PHYCFGR_LNK_ON))
     {
@@ -323,15 +311,18 @@ void w5500_ethernet_server::waitForLink()
 
     const auto phy = getPHYCFGR();
 
-    std::printf(
-        "Ethernet link UP: %s Mbps, %s duplex\n",
-        (phy & PHYCFGR_SPD_100)
-            ? "100"
-            : "10",
+    std::cout << "PHYCFGR: 0x" << std::hex << unsigned(getPHYCFGR()) << std::dec << std::endl;
 
-        (phy & PHYCFGR_DPX_FULL)
-            ? "full"
-            : "half");
+    std::cout << "Ethernet link established: "
+              << ((phy & PHYCFGR_SPD_100)
+                      ? "100"
+                      : "10")
+              << "Mbps, "
+              << ((phy & PHYCFGR_DPX_FULL)
+                      ? "full"
+                      : "half")
+              << "duplex"
+              << std::endl;
 }
 
 // --------------------------------------------------
@@ -340,8 +331,7 @@ void w5500_ethernet_server::waitForLink()
 
 void w5500_ethernet_server::startDhcp()
 {
-    std::printf("Starting DHCP client...\n");
-
+    std::cout << "Starting DHCP client... startDhcp(): DHCP_init()..." << std::endl;
     DHCP_init(
         DhcpSocket,
         dhcpBuffer_.data());
@@ -384,17 +374,14 @@ void w5500_ethernet_server::applyDhcpConfiguration()
 
     wizchip_setnetinfo(&netInfo_);
 
-    std::printf("\nDHCP configuration acquired\n");
+    std::cout << "DHCP configuration acquired" << std::endl;
 
     printIp("IP address", netInfo_.ip);
     printIp("Subnet mask", netInfo_.sn);
     printIp("Gateway", netInfo_.gw);
     printIp("DNS", netInfo_.dns);
 
-    std::printf(
-        "Lease: %lu seconds\n",
-        static_cast<unsigned long>(
-            getDHCPLeasetime()));
+    std::cout << "DHCP lease time: " << getDHCPLeasetime() << " seconds" << std::endl;
 
     dhcpReady_ = true;
     reopenUdp_ = true;
@@ -427,16 +414,11 @@ bool w5500_ethernet_server::openUdpSocket()
 
     if (result != UdpSocket)
     {
-        std::printf(
-            "socket() failed: %d\n",
-            int(result));
-
+        std::cout << "socket() failed: " << int(result) << std::endl;
         return false;
     }
 
-    std::printf(
-        "UDP echo server listening on port %u\n",
-        unsigned(UdpPort));
+    std::cout << "UDP socket opened on port " << UdpPort << std::endl;
 
     return true;
 }
@@ -457,24 +439,21 @@ std::optional<datagram> w5500_ethernet_server::pollUdp()
         return std::nullopt;
     }
 
-    std::array<uint8_t, 4> senderIp{};
+    std::array<uint8_t, 4> sender_ip{};
 
-    uint16_t senderPort{};
+    uint16_t sender_port{};
 
     const auto received = ::recvfrom(
         UdpSocket,
         udpBuffer_.data(),
         static_cast<uint16_t>(
             udpBuffer_.size()),
-        senderIp.data(),
-        &senderPort);
+        sender_ip.data(),
+        &sender_port);
 
     if (received < 0)
     {
-        std::printf(
-            "recvfrom() failed: %ld\n",
-            static_cast<long>(received));
-
+        std::cout << "recvfrom() failed: " << received << std::endl;
         return std::nullopt;
     }
 
@@ -482,25 +461,15 @@ std::optional<datagram> w5500_ethernet_server::pollUdp()
     {
         return std::nullopt;
     }
+    trainman::ip_address sender_ip_addr(sender_ip);
+    trainman::udp_port sender_udp_port(sender_port);
+    std::cout << "Received " << received << " bytes from "
+              << sender_ip_addr.str() << ':' << sender_udp_port << std::endl;
 
-    std::printf(
-        "RX: %ld bytes from "
-        "%u.%u.%u.%u:%u\n",
-
-        static_cast<long>(received),
-
-        unsigned(senderIp[0]),
-        unsigned(senderIp[1]),
-        unsigned(senderIp[2]),
-        unsigned(senderIp[3]),
-
-        unsigned(senderPort));
-
-    datagram result(senderIp, senderPort,
-                    std::array<uint8_t, 4>{netInfo_.ip[0], netInfo_.ip[1], netInfo_.ip[2], netInfo_.ip[3]}, 
+    datagram result(sender_ip_addr, sender_udp_port,
+                    std::array<uint8_t, 4>{netInfo_.ip[0], netInfo_.ip[1], netInfo_.ip[2], netInfo_.ip[3]},
                     UdpPort);
     std::copy(udpBuffer_.data(), udpBuffer_.data() + received, &result[0]);
-
 
     return result;
 }
@@ -513,11 +482,9 @@ void w5500_ethernet_server::printIp(
     const char *label,
     const uint8_t *ip)
 {
-    std::printf(
-        "%s: %u.%u.%u.%u\n",
-        label,
-        unsigned(ip[0]),
-        unsigned(ip[1]),
-        unsigned(ip[2]),
-        unsigned(ip[3]));
+    std::cout << label << ": "
+              << unsigned(ip[0]) << '.'
+              << unsigned(ip[1]) << '.'
+              << unsigned(ip[2]) << '.'
+              << unsigned(ip[3]) << std::endl;
 }

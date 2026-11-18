@@ -1,17 +1,10 @@
 #include <iostream>
 #include "train_semaphore.h"
 #include "udp_socket_client.h"
-#include <array>
 #include <cstdint>
-#include <cstdio>
-#include <cstring>
 #include <sstream>
 #include "version.h"
 
-#include <arpa/inet.h>
-#include <sys/socket.h>
-#include <sys/time.h>
-#include <unistd.h>
 // --------------------------------------------------
 // Application entry point
 // --------------------------------------------------

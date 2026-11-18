@@ -33,7 +33,6 @@ const std::string trainman::ip_address::str() const
              << (int)bytes[1] << '.'
              << (int)bytes[2] << '.'
              << (int)bytes[3];
-    std::cout << "ADDR: " << ss_iaddr.str() << std::endl;
     return ss_iaddr.str();
 }
 
