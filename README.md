@@ -94,13 +94,14 @@ Build command:
 
 Run CLI:
 ```
- ./build/host-debug/host/cli/trainman_cli x.x.x.x yellow off
+ ./build/host-debug/host/cli/trainman_cli x.x.x.x add_semaphore 101
+ ./build/host-debug/host/cli/trainman_cli x.x.x.x set_semaphore 101 yellow on
 ```
 
 
 Run Orchestrator:
 ```
- ./build/host-debug/host/orchestrator/trainman_orchestrator
+ ./build/host-debug/host/orchestrator/trainman_orchestrator x.x.x.x
 ```
 
 Invoke unit tests
