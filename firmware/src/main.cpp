@@ -65,10 +65,6 @@ int main()
     }
 
     trainman::module module_self;
-    module_self.add_semaphore(trainman::train_semaphore(201));
-    module_self.add_semaphore(trainman::train_semaphore(202));
-    module_self.add_semaphore(trainman::train_semaphore(101));
-    module_self.add_semaphore(trainman::train_semaphore(102));
     std::optional<std::pair<trainman::ip_address, trainman::udp_port>> monitor;
 
     while (true)
@@ -97,7 +93,7 @@ int main()
                     {
                         s1->set_aspect(msg->message.set_train_semaphore.get_light_color(),
                                        msg->message.set_train_semaphore.get_light_state().get_state());
-                        
+
                         // respond with state of all the semaphors
                         send_semaphore_data(*ethernet, module_self, std::make_pair(request.get_sender_ip(), request.get_sender_udp_port()));
                     }
@@ -111,7 +107,14 @@ int main()
                     std::cout << "Semaphore not found" << std::endl;
                 }
             }
-            if (msg->message_code == (uint32_t)trainman::message_enum::monitor)
+            else if (msg->message_code == (uint32_t)trainman::message_enum::add_train_semaphore)
+            {
+                std::cout << "Adding Semaphore: " << msg->message.add_train_semaphore.get_semaphore_id() << std::endl;
+                module_self.add_semaphore(trainman::train_semaphore(msg->message.add_train_semaphore.get_semaphore_id()));
+                // respond with state of all the semaphors
+                send_semaphore_data(*ethernet, module_self, std::make_pair(request.get_sender_ip(), request.get_sender_udp_port()));
+            }
+            else if (msg->message_code == (uint32_t)trainman::message_enum::monitor)
             {
                 std::cout << "Initiate monitoring for client" << std::endl;
                 monitor = std::make_pair(request.get_sender_ip(), request.get_sender_udp_port());

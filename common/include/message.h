@@ -106,7 +106,7 @@ namespace trainman
         }
 
         uint32_t get_semaphore_id() const { return to_from_wire(train_semaphore_id); }
-        
+
         // generates new semaphore object from the message data
         train_semaphore get_semaphore() const
         {
@@ -171,6 +171,8 @@ namespace trainman
         message_configure_module configure_module;
         message_set_train_semaphore set_train_semaphore;
         message_train_semaphore_status train_semaphore_status;
+        message_add_train_semaphore add_train_semaphore;
         message_ir_sensor_status ir_sensor_status;
+        message_add_ir_sensor add_ir_sensor;
     } __attribute__((packed));
 }

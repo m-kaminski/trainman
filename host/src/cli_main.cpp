@@ -10,27 +10,24 @@
 // Application entry point
 // --------------------------------------------------
 
-int main(int argc, char **argv)
+std::optional<trainman::datagram> set_train_semaphore(int argc, char **argv, trainman::ip_address ip_addr, trainman::udp_port udp_port)
 {
-    if (argc < 5)
+
+    if (argc < 6)
     {
-        std::cout << "Usage: " << argv[0] << " <IP_ADDR> <id> <color> <on/off>" << std::endl;
-        return 1;
+        std::cout << "Usage: " << argv[0] << " <IP_ADDR> set <id> <color> <on/off>" << std::endl;
+        return std::nullopt;
     }
 
-    trainman::version::print_header("CLI Command Client");
-
-    trainman::ip_address ip_addr(argv[1]);
-    trainman::udp_port udp_port(50000);
     trainman::datagram_payload_struct msg;
 
     trainman::train_semaphore_light_color color_setting = trainman::train_semaphore_light_color::undefined;
     trainman::train_semaphore_light_state state_setting;
     // parse id
-    uint32_t semaphore_id = std::stoul(argv[2]);
+    uint32_t semaphore_id = std::stoul(argv[3]);
 
     // parse color
-    std::string color_str(argv[3]);
+    std::string color_str(argv[4]);
     for (int i = 0; i < static_cast<int>(trainman::train_semaphore_light_color::max_value); ++i)
     {
         std::stringstream ss;
@@ -44,11 +41,11 @@ int main(int argc, char **argv)
     if (color_setting == trainman::train_semaphore_light_color::undefined)
     {
         std::cout << "Incorrect color setting: " << color_str << std::endl;
-        return 1;
+        return std::nullopt;
     }
 
     // parse state
-    std::string state_str(argv[4]);
+    std::string state_str(argv[5]);
     if (state_str == "on")
     {
         state_setting.set_state(true);
@@ -60,7 +57,7 @@ int main(int argc, char **argv)
     else
     {
         std::cout << "Incorrect state setting: " << state_setting << std::endl;
-        return 1;
+        return std::nullopt;
     }
 
     // generate message
@@ -71,11 +68,73 @@ int main(int argc, char **argv)
 
     // generate datagram
     trainman::datagram d(ip_addr, udp_port, &msg);
+    return d;
+}
+
+std::optional<trainman::datagram> add_train_semaphore(int argc, char **argv, trainman::ip_address ip_addr, trainman::udp_port udp_port)
+{
+
+    if (argc < 3)
+    {
+        std::cout << "Usage: " << argv[0] << " <IP_ADDR> add <id>" << std::endl;
+        return std::nullopt;
+    }
+
+    trainman::datagram_payload_struct msg;
+
+    // parse id
+    uint32_t semaphore_id = std::stoul(argv[3]);
+
+    // generate message
+    msg.message_code = (uint32_t)trainman::message_enum::add_train_semaphore;
+    new (&msg.message.add_train_semaphore) trainman::message_add_train_semaphore(semaphore_id, 0, 0, 0);
+
+    // generate datagram
+    trainman::datagram d(ip_addr, udp_port, &msg);
+    return d;
+}
+
+int main(int argc, char **argv)
+{
+    if (argc < 3)
+    {
+        std::cout << "Usage: " << argv[0] << " <IP_ADDR> <subcommand>" << std::endl;
+        return 1;
+    }
+
+    trainman::version::print_header("CLI Command Client");
+
+    trainman::ip_address ip_addr(argv[1]);
+    trainman::udp_port udp_port(50000);
+
+    std::string subcommand(argv[2]);
+
+    std::optional<trainman::datagram> d_opt = std::nullopt;
+
+    if (subcommand == "set_semaphore")
+    {
+        d_opt = set_train_semaphore(argc, argv, ip_addr, udp_port);
+    }
+    else if (subcommand == "add_semaphore")
+    {
+        d_opt = add_train_semaphore(argc, argv, ip_addr, udp_port);
+    }
+    else
+    {
+        std::cout << "Unknown subcommand: " << subcommand << std::endl;
+        return 1;
+    }
+
+    if (!d_opt)
+    {
+        std::cout << "Failed to create datagram" << std::endl;
+        return 1;
+    }
 
     // start client
     trainman::udp_socket_client c;
     c.initialize();
-    c.write(d);
+    c.write(d_opt.value());
 
     std::cout << trainman::version::ascii_hline << std::endl;
     bool received_response = false;
