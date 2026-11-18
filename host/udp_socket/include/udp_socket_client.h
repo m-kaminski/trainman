@@ -1,7 +1,6 @@
 
 #pragma once
 #include <iostream>
-#include "train_semaphore.h"
 #include "client.h"
 #include <array>
 #include <cstdint>

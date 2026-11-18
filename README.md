@@ -94,13 +94,13 @@ Build command:
 
 Run CLI:
 ```
- ./build/host-debug/host/trainman_cli x.x.x.x yellow off
+ ./build/host-debug/host/cli/trainman_cli x.x.x.x yellow off
 ```
 
 
 Run Orchestrator:
 ```
- ./build/host-debug/host/trainman_orchestrator
+ ./build/host-debug/host/orchestrator/trainman_orchestrator
 ```
 
 Invoke unit tests
