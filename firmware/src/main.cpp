@@ -44,8 +44,15 @@ public:
 void send_semaphore_data(trainman::server &server, trainman::module &module_self, std::pair<trainman::ip_address, trainman::udp_port> ip_udp)
 {
     trainman::datagram_payload_struct msg;
+    {
+        msg.message_code = (uint32_t)trainman::message_enum::module_parts;
+        new (&msg.message.module_parts) trainman::message_module_parts(module_self.get_semaphore_count(), 0, 0, 0);
+        // generate datagram
+        trainman::datagram d(ip_udp.first, ip_udp.second, &msg);
+        server.write(d);
+    }
 
-    for (size_t i = 0; i < module_self.get_semaphore_count() && i < 10; ++i)
+    for (size_t i = 0; i < module_self.get_semaphore_count(); ++i)
     {
 
         auto &semaphore = module_self.get_semaphores()[i];
@@ -93,9 +100,6 @@ void module_control_main_loop(std::shared_ptr<trainman::server> server, watchdog
                     {
                         s1->set_aspect(msg->message.set_train_semaphore.get_light_color(),
                                        msg->message.set_train_semaphore.get_light_state().get_state());
-
-                        // respond with state of all the semaphors
-                        send_semaphore_data(*server, module_self, std::make_pair(request.get_sender_ip(), request.get_sender_udp_port()));
                     }
                     else
                     {
@@ -106,6 +110,8 @@ void module_control_main_loop(std::shared_ptr<trainman::server> server, watchdog
                 {
                     std::cout << "Semaphore not found" << std::endl;
                 }
+                // respond with state of all the semaphors
+                send_semaphore_data(*server, module_self, std::make_pair(request.get_sender_ip(), request.get_sender_udp_port()));
             }
             else if (msg->message_code == (uint32_t)trainman::message_enum::add_train_semaphore)
             {

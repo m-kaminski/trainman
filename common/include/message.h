@@ -32,6 +32,9 @@ namespace trainman
         add_train_semaphore = 12,
         ir_sensor_status = 13,
         add_ir_sensor = 14,
+
+
+        module_parts = 20,
     };
 
     struct message_hello
@@ -160,6 +163,23 @@ namespace trainman
 
     } __attribute__((packed));
 
+    struct message_module_parts {
+        message_module_parts() : semaphore_count(0), ir_sensor_count(0), scenic_light_count(0), crossing_gate_count(0) {}
+        message_module_parts(uint16_t _semaphore_count, uint16_t _ir_sensor_count, uint16_t _scenic_light_count, uint16_t _crossing_gate_count)
+            : semaphore_count(to_from_wire(_semaphore_count)), ir_sensor_count(to_from_wire(_ir_sensor_count)), scenic_light_count(to_from_wire(_scenic_light_count)), crossing_gate_count(to_from_wire(_crossing_gate_count)) {}
+
+        uint16_t get_semaphore_count() const { return to_from_wire(semaphore_count); }
+        uint16_t get_ir_sensor_count() const { return to_from_wire(ir_sensor_count); }
+        uint16_t get_scenic_light_count() const { return to_from_wire(scenic_light_count); }
+        uint16_t get_crossing_gate_count() const { return to_from_wire(crossing_gate_count); }
+
+        private:
+        uint16_t semaphore_count;
+        uint16_t ir_sensor_count;
+        uint16_t scenic_light_count;
+        uint16_t crossing_gate_count;
+    } __attribute__((packed));
+
     union message_union
     {
         message_union() {}
@@ -174,5 +194,6 @@ namespace trainman
         message_add_train_semaphore add_train_semaphore;
         message_ir_sensor_status ir_sensor_status;
         message_add_ir_sensor add_ir_sensor;
+        message_module_parts module_parts;
     } __attribute__((packed));
 }
