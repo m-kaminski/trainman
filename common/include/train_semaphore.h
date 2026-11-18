@@ -50,15 +50,29 @@ namespace trainman
         train_semaphore_light green;
         uint32_t semaphore_id;
 
+        uint8_t i2c_address;
+        uint8_t i2c_bus;
+        uint8_t port;
+        
     public:
         train_semaphore();
         train_semaphore(uint32_t _id);
+        train_semaphore(uint32_t _id, uint8_t _i2c_address, uint8_t _i2c_bus, uint8_t _port);
 
         train_semaphore_light_state get_red() const { return red.get_state(); }
         train_semaphore_light_state get_yellow() const { return yellow.get_state(); }
         train_semaphore_light_state get_green() const { return green.get_state(); }
+        uint8_t get_light_count() const { return 3; } 
         uint32_t get_semaphore_id() const { return semaphore_id; }
+        uint8_t get_i2c_address() const { return i2c_address; }
+        uint8_t get_i2c_bus() const { return i2c_bus; }
+        uint8_t get_port() const { return port; }
+
+
         bool set_aspect(train_semaphore_light_color aspect, bool state);
+        void set_i2c_address(uint8_t _i2c_address) { i2c_address = _i2c_address; }
+        void set_i2c_bus(uint8_t _i2c_bus) { i2c_bus = _i2c_bus; }
+        void set_port(uint8_t _port) { port = _port; }
     };
 
     std::ostream &operator<<(std::ostream &os, const trainman::train_semaphore_light_color train_semaphore_light_color);

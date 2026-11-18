@@ -2,11 +2,13 @@
 #include "train_semaphore.h"
 #include <sstream>
 
-//// : red_on(false), yellow_on(false), green_on(false) {}
-trainman::train_semaphore::train_semaphore() : red(train_semaphore_light_color::red), yellow(train_semaphore_light_color::yellow), green(train_semaphore_light_color::green), semaphore_id(0)
+trainman::train_semaphore::train_semaphore() : red(train_semaphore_light_color::red), yellow(train_semaphore_light_color::yellow), green(train_semaphore_light_color::green), semaphore_id(0), i2c_address(0), i2c_bus(0), port(0)
 {
 }
-trainman::train_semaphore::train_semaphore(uint32_t _id) : red(train_semaphore_light_color::red), yellow(train_semaphore_light_color::yellow), green(train_semaphore_light_color::green), semaphore_id(_id)
+trainman::train_semaphore::train_semaphore(uint32_t _id) : red(train_semaphore_light_color::red), yellow(train_semaphore_light_color::yellow), green(train_semaphore_light_color::green), semaphore_id(_id), i2c_address(0), i2c_bus(0), port(0)
+{
+}
+trainman::train_semaphore::train_semaphore(uint32_t _id, uint8_t _i2c_address, uint8_t _i2c_bus, uint8_t _port) : red(train_semaphore_light_color::red), yellow(train_semaphore_light_color::yellow), green(train_semaphore_light_color::green), semaphore_id(_id), i2c_address(_i2c_address), i2c_bus(_i2c_bus), port(_port)
 {
 }
 

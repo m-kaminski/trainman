@@ -116,11 +116,16 @@ void module_control_main_loop(std::shared_ptr<trainman::server> server, watchdog
                 }
                 else
                 {
-                    module_self.add_semaphore(trainman::train_semaphore(msg->message.add_train_semaphore.get_semaphore_id()));
-                    // respond with state of all the semaphors
-                    send_semaphore_data(*server, module_self, std::make_pair(request.get_sender_ip(), request.get_sender_udp_port()));
+                    module_self.add_semaphore(
+                        trainman::train_semaphore(
+                            msg->message.add_train_semaphore.get_semaphore_id(),
+                            msg->message.add_train_semaphore.get_i2c_address(),
+                            msg->message.add_train_semaphore.get_i2c_bus(),
+                            msg->message.add_train_semaphore.get_port()));
                     std::cout << "Semaphore added" << std::endl;
                 }
+                // respond with state of all the semaphors
+                send_semaphore_data(*server, module_self, std::make_pair(request.get_sender_ip(), request.get_sender_udp_port()));
             }
             else if (msg->message_code == (uint32_t)trainman::message_enum::monitor)
             {
