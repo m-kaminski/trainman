@@ -19,6 +19,7 @@ add_library(trainman_common STATIC
     src/version.cpp
     src/server.cpp
     src/client.cpp
+    src/module.cpp
 )
 
 target_compile_definitions(trainman_common PUBLIC

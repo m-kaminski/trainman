@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <memory>
 #include "version.h"
+#include "module.h"
 
 #include "pico/stdlib.h"
 #include "hardware/watchdog.h"
@@ -44,7 +45,11 @@ int main()
         }
     }
 
-    trainman::train_semaphore s1;
+    trainman::module module_self;
+    module_self.add_semaphore(trainman::train_semaphore(201));
+    module_self.add_semaphore(trainman::train_semaphore(202));
+    module_self.add_semaphore(trainman::train_semaphore(101));
+    module_self.add_semaphore(trainman::train_semaphore(102));
     std::optional<std::pair<trainman::ip_address, trainman::udp_port>> monitor;
 
     while (true)
@@ -65,8 +70,19 @@ int main()
                           << " Color: " << msg->message.set_train_semaphore.get_light_color()
                           << " Value: " << msg->message.set_train_semaphore.get_light_state() << std::endl;
 
-                s1.set_aspect(msg->message.set_train_semaphore.get_light_color(),
-                              msg->message.set_train_semaphore.get_light_state().get_state());
+                auto semaphore_opt = module_self.get_semaphore_by_id(msg->message.set_train_semaphore.get_semaphore_id());
+                if (semaphore_opt)
+                {
+                    auto s1 = semaphore_opt.value();
+                    if (s1) {
+                        s1->set_aspect(msg->message.set_train_semaphore.get_light_color(),
+                                   msg->message.set_train_semaphore.get_light_state().get_state());
+                    } else {
+                        std::cout << "Semaphore pointer is null" << std::endl;
+                    }
+                } else {
+                    std::cout << "Semaphore not found" << std::endl;
+                }
             }
             if (msg->message_code == (uint32_t)trainman::message_enum::monitor)
             {
@@ -89,9 +105,12 @@ int main()
         if (!(iteration % 1000))
         {
             std::cout << "Heartbeat: " << iteration / 1000 << ", "
-                      << "train_semaphore: " << s1
                       << std::endl;
 
+            for (auto &semaphore : module_self.get_semaphores())
+            {
+                std::cout << semaphore << std::endl;
+            }
             if (monitor)
             {
                 auto ip_udp = monitor.value();

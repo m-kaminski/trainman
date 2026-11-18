@@ -57,6 +57,7 @@ namespace trainman
         train_semaphore_light_state get_red() const { return red.get_state(); }
         train_semaphore_light_state get_yellow() const { return yellow.get_state(); }
         train_semaphore_light_state get_green() const { return green.get_state(); }
+        uint32_t get_semaphore_id() const { return semaphore_id; }
         bool set_aspect(train_semaphore_light_color aspect, bool state);
     };
 

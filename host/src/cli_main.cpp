@@ -12,9 +12,9 @@
 
 int main(int argc, char **argv)
 {
-    if (argc < 4)
+    if (argc < 5)
     {
-        std::cout << "Usage: " << argv[0] << " <IP_ADDR> <color> <on/off>" << std::endl;
+        std::cout << "Usage: " << argv[0] << " <IP_ADDR> <id> <color> <on/off>" << std::endl;
         return 1;
     }
 
@@ -27,9 +27,11 @@ int main(int argc, char **argv)
 
     trainman::train_semaphore_light_color color_setting = trainman::train_semaphore_light_color::undefined;
     trainman::train_semaphore_light_state state_setting;
+    // parse id
+    uint32_t semaphore_id = std::stoul(argv[2]);
 
     // parse color
-    std::string color_str(argv[2]);
+    std::string color_str(argv[3]);
     for (int i = 0; i < static_cast<int>(trainman::train_semaphore_light_color::max_value); ++i)
     {
         std::stringstream ss;
@@ -47,7 +49,7 @@ int main(int argc, char **argv)
     }
 
     // parse state
-    std::string state_str(argv[3]);
+    std::string state_str(argv[4]);
     if (state_str == "on")
     {
         state_setting.set_state(true);
@@ -64,7 +66,7 @@ int main(int argc, char **argv)
 
     // generate message
     msg.message_code = (uint32_t)trainman::message_enum::set_train_semaphore;
-    new (&msg.message.set_train_semaphore) trainman::message_set_train_semaphore(100,
+    new (&msg.message.set_train_semaphore) trainman::message_set_train_semaphore(semaphore_id,
                                                                                  color_setting,
                                                                                  state_setting);
 

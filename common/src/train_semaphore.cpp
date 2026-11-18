@@ -71,6 +71,6 @@ namespace trainman
     std::ostream &operator<<(std::ostream &os,
                              const trainman::train_semaphore &train_semaphore)
     {
-        return os << train_semaphore.red << "," << train_semaphore.yellow << "," << train_semaphore.green;
+        return os << "Semaphore " << train_semaphore.get_semaphore_id() << ": " << train_semaphore.red << "," << train_semaphore.yellow << "," << train_semaphore.green;
     }
 }
