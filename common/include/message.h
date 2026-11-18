@@ -14,22 +14,25 @@ namespace trainman
         // logs and heartbeats to the monitoring client. Only one monitoring client per server
         // is supported. Note: Monitoring is not indefinite; Mesage needs to be sent in regular intervals
         // as a "keep alive"
-        monitor = 2, 
-        // heartbeat message 
+        monitor = 2,
+        // heartbeat message
         heartbeat = 3,
         // Sent by monitored module as a notice that (unless further "monitor" message is received), monitoring
         // (sending status updates) will soon cease
         monitor_expiry_notice = 4,
         // configure module (module boots up stateless, each with the same firmware image and no sto)
-        configure_module = 4, 
+        configure_module = 4,
         // command to set a single light on a single semaphore
         set_train_semaphore = 10,
 
         // entire state of a semaphore (single or a set?)
         train_semaphore_status = 11,
-        ir_sensor_status = 12,
-    };
 
+        //
+        add_train_semaphore = 12,
+        ir_sensor_status = 13,
+        add_ir_sensor = 14,
+    };
 
     struct message_hello
     {
@@ -89,18 +92,71 @@ namespace trainman
     struct message_train_semaphore_status
     {
     public:
-        message_train_semaphore_status() {}
+        message_train_semaphore_status(train_semaphore & _semaphore) 
+        {
+            train_semaphore_id = to_from_wire(_semaphore.get_semaphore_id());
+            lights[0].color_id = (uint8_t)train_semaphore_light_color::red;
+            lights[0].state_id = _semaphore.get_red().get_state() ? 1 : 0;
 
+            lights[1].color_id = (uint8_t)train_semaphore_light_color::yellow;
+            lights[1].state_id = _semaphore.get_yellow().get_state() ? 1 : 0;
+
+            lights[2].color_id = (uint8_t)train_semaphore_light_color::green;
+            lights[2].state_id = _semaphore.get_green().get_state() ? 1 : 0;
+        }
+
+        uint32_t get_semaphore_id() const { return to_from_wire(train_semaphore_id); }
+        
+        // generates new semaphore object from the message data
+        train_semaphore get_semaphore() const
+        {
+            train_semaphore result(get_semaphore_id());
+            for (const auto &light : lights)
+            {
+                result.set_aspect((train_semaphore_light_color)light.color_id, light.state_id != 0);
+            }
+            return result;
+        }
     private:
+            uint32_t train_semaphore_id;
         struct
         {
-            uint32_t train_semaphore_id;
             uint8_t color_id;
             uint8_t state_id;
         } lights[3];
     } __attribute__((packed));
 
-    struct message_ir_sensor_status {
+    class message_add_train_semaphore
+    {
+    public:
+        message_add_train_semaphore() {}
+        message_add_train_semaphore(uint32_t _train_semaphore_id, uint8_t _i2c_address, uint8_t _i2c_bus, uint8_t _port)
+            : train_semaphore_id(to_from_wire(_train_semaphore_id)), i2c_address(_i2c_address), i2c_bus(_i2c_bus), port(_port) {}
+
+        uint32_t get_semaphore_id() const
+        {
+            return to_from_wire(train_semaphore_id);
+        }
+
+        uint8_t get_i2c_address() const { return i2c_address; }
+        uint8_t get_i2c_bus() const { return i2c_bus; }
+        uint8_t get_port() const { return port; }
+
+    private:
+        uint32_t train_semaphore_id;
+        uint8_t i2c_address;
+        uint8_t i2c_bus;
+        uint8_t port;
+    }
+    __attribute__((packed));
+
+    struct message_ir_sensor_status
+    {
+
+    } __attribute__((packed));
+
+    struct message_add_ir_sensor
+    {
 
     } __attribute__((packed));
 

@@ -23,6 +23,25 @@ extern "C"
 // Application entry point
 // --------------------------------------------------
 
+void send_semaphore_data(trainman::server &ethernet, trainman::module &module_self, std::pair<trainman::ip_address, trainman::udp_port> ip_udp)
+{
+    trainman::datagram_payload_struct msg;
+
+    for (size_t i = 0; i < module_self.get_semaphore_count() && i < 10; ++i)
+    {
+
+        auto &semaphore = module_self.get_semaphores()[i];
+
+        // generate message
+        msg.message_code = (uint32_t)trainman::message_enum::train_semaphore_status;
+        new (&msg.message.train_semaphore_status) trainman::message_train_semaphore_status(semaphore);
+
+        // generate datagram
+        trainman::datagram d(ip_udp.first, ip_udp.second, &msg);
+        ethernet.write(d);
+    }
+}
+
 int main()
 {
     stdio_init_all();
@@ -74,13 +93,21 @@ int main()
                 if (semaphore_opt)
                 {
                     auto s1 = semaphore_opt.value();
-                    if (s1) {
+                    if (s1)
+                    {
                         s1->set_aspect(msg->message.set_train_semaphore.get_light_color(),
-                                   msg->message.set_train_semaphore.get_light_state().get_state());
-                    } else {
+                                       msg->message.set_train_semaphore.get_light_state().get_state());
+                        
+                        // respond with state of all the semaphors
+                        send_semaphore_data(*ethernet, module_self, std::make_pair(request.get_sender_ip(), request.get_sender_udp_port()));
+                    }
+                    else
+                    {
                         std::cout << "Semaphore pointer is null" << std::endl;
                     }
-                } else {
+                }
+                else
+                {
                     std::cout << "Semaphore not found" << std::endl;
                 }
             }
@@ -89,9 +116,6 @@ int main()
                 std::cout << "Initiate monitoring for client" << std::endl;
                 monitor = std::make_pair(request.get_sender_ip(), request.get_sender_udp_port());
             }
-
-            request.swap_ip();
-            ethernet->write(request);
         }
 
         // Other Trainman subsystems could be
@@ -123,6 +147,8 @@ int main()
                 // generate datagram
                 trainman::datagram d(ip_udp.first, ip_udp.second, &msg);
                 ethernet->write(d);
+
+                send_semaphore_data(*ethernet, module_self, ip_udp);
             }
         }
 

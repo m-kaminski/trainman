@@ -4,11 +4,11 @@
 #include <cstdint>
 #include <sstream>
 #include "version.h"
+#include <chrono>
 
 // --------------------------------------------------
 // Application entry point
 // --------------------------------------------------
-
 
 int main(int argc, char **argv)
 {
@@ -19,7 +19,6 @@ int main(int argc, char **argv)
     }
 
     trainman::version::print_header("CLI Command Client");
-
 
     trainman::ip_address ip_addr(argv[1]);
     trainman::udp_port udp_port(50000);
@@ -77,6 +76,39 @@ int main(int argc, char **argv)
     trainman::udp_socket_client c;
     c.initialize();
     c.write(d);
-    
+
+    std::cout << trainman::version::ascii_hline << std::endl;
+    bool received_response = false;
+    auto start = std::chrono::steady_clock::now();
+
+    while (true)
+    {
+        auto opt = c.poll();
+        if (opt)
+        {
+            auto request = opt.value();
+            const trainman::datagram_payload_struct *msg = request.payload();
+
+            if (msg->message_code == (uint32_t)trainman::message_enum::train_semaphore_status)
+            {
+                auto semaphore = msg->message.train_semaphore_status.get_semaphore();
+                std::cout << "Received Semaphore Status: " << semaphore << std::endl;
+                received_response = true;
+            }
+        }
+        auto end = std::chrono::steady_clock::now();
+        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start);
+        if (elapsed.count() > 1000) // 1 seconds
+        {
+            break;
+        }
+    }
+    if (!received_response)
+    {
+        std::cout << trainman::version::ascii_hline << std::endl;
+        std::cout << "No response received within 1 second. Likely module offline or dead" << std::endl;
+    }
+    std::cout << trainman::version::ascii_hline << std::endl;
+
     return 0;
 }

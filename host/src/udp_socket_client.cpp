@@ -75,6 +75,7 @@ bool trainman::udp_socket_client::initialize()
         std::cout << "Failed to get enable receiving IP address reporting" << std::endl;
         return false;
     }
+
     return true;
 }
 
