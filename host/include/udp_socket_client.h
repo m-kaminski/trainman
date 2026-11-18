@@ -14,11 +14,13 @@ class udp_socket_client : public trainman::client
 
 public:
     virtual bool initialize();
-    virtual std::optional<trainman::datagram> poll();
-    virtual bool write(const trainman::datagram &_datagram);
+    virtual std::optional<trainman::datagram> poll_impl();
+    virtual bool write_impl( trainman::datagram &_datagram);
     virtual bool ready() const;
 
 private:
-    int _fd;
+    int fd;
+    trainman::udp_port my_udp_port;
+
 };
 }

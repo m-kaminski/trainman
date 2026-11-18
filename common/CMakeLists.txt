@@ -13,10 +13,12 @@ endif()
 
 
 add_library(trainman_common STATIC
-src/train_semaphore.cpp
-src/datagram.cpp
-src/networking_primitives.cpp
-src/version.cpp
+    src/train_semaphore.cpp
+    src/datagram.cpp
+    src/networking_primitives.cpp
+    src/version.cpp
+    src/server.cpp
+    src/client.cpp
 )
 
 target_compile_definitions(trainman_common PUBLIC

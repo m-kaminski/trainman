@@ -24,12 +24,12 @@ namespace trainman
 
         bool initialize();
 
-        std::optional<datagram> poll();
-
-        bool write(const datagram &_datagram);
 
         bool ready() const;
+protected:
+        std::optional<datagram> poll_impl();
 
+        bool write_impl( datagram &_datagram);
     private:
         // --------------------------------------------------
         // Hardware configuration

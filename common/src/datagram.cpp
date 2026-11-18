@@ -1,18 +1,32 @@
 #include "datagram.h"
 #include <algorithm>
 #include <numeric>
+#include <iostream>
+
+
 
 bool trainman::datagram_payload_struct::validate() const
 {
-    // 1 verify everything that prepare sets 
-    // 2 verify that message_code represents a supported message type
-    // 3 invoke validator specific to a message type
+    if (format != 1)
+    {
+        std::cout << "Invalid format: " << format << std::endl;
+        return false;
+    }
+    if (magic != datagram_magic_number)
+    {
+        std::cout << "Invalid magic: " << magic << std::endl;
+        return false;
+    }
+    if (compute_checksum() != checksum)
+    {
+        std::cout << "Invalid checksum: " << checksum << " computed: " << compute_checksum() << std::endl;
+        return false;
+    }
     return true;
 }
 
-void trainman::datagram_payload_struct::prepare(uint32_t _message_code)
+void trainman::datagram_payload_struct::prepare()
 {
-    message_code = _message_code;
     magic = datagram_magic_number;
     version = 1;
     format = 1;

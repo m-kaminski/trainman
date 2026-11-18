@@ -50,7 +50,7 @@ bool w5500_ethernet_server::ready() const
     return dhcpReady_ && udpOpened_;
 }
 
-std::optional<datagram> w5500_ethernet_server::poll()
+std::optional<datagram> w5500_ethernet_server::poll_impl()
 {
     // Advance DHCP negotiation / renewal.
     const auto status = DHCP_run();
@@ -102,7 +102,7 @@ std::optional<datagram> w5500_ethernet_server::poll()
     return std::nullopt;
 }
 
-bool w5500_ethernet_server::write(const datagram &_datagram)
+bool w5500_ethernet_server::write_impl( datagram &_datagram)
 {
 
     // Echo the received payload back to sender.
@@ -471,7 +471,14 @@ std::optional<datagram> w5500_ethernet_server::pollUdp()
                     UdpPort);
     std::copy(udpBuffer_.data(), udpBuffer_.data() + received, &result[0]);
 
-    return result;
+    if (!result.payload()->validate())
+    {
+        std::cout << "Received datagram failed validation" << std::endl;
+        return std::nullopt;
+    } else {
+        std::cout << "Received datagram passed validation" << std::endl;
+        return result;
+    }
 }
 
 // --------------------------------------------------

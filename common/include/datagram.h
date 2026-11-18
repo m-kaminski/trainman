@@ -34,7 +34,7 @@ namespace trainman
         message_union message;   // 192 bytes for actual message
 
         // mark message type, magic and calculate checksum
-        void prepare(uint32_t _message_code);
+        void prepare();
         bool validate() const;
 
     private:
@@ -66,7 +66,7 @@ namespace trainman
 
         const uint8_t *raw_data() const { return internal_buffer.data(); }
         uint8_t *raw_data() { return internal_buffer.data(); }
-        const datagram_payload_struct *payload() { return (const trainman::datagram_payload_struct *)internal_buffer.data(); }
+         datagram_payload_struct *payload() { return ( trainman::datagram_payload_struct *)internal_buffer.data(); }
 
         void swap_ip()
         {
