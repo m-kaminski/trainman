@@ -46,6 +46,10 @@ int main(int argc, char **argv)
             {
                 std::cout << "Received HBT: " << msg->message.heartbeat.heartbeat_ctr << std::endl;
             }
+            if (msg->message_code == (uint32_t)trainman::message_enum::train_semaphore_status)
+            {
+                std::cout << "Received Semaphore Status: " << msg->message.train_semaphore_status.get_semaphore() << std::endl;
+            }
         }
     }
 
