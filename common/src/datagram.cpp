@@ -2,24 +2,23 @@
 #include <algorithm>
 #include <numeric>
 #include <iostream>
-
-
+#include "logger.h"
 
 bool trainman::datagram_payload_struct::validate() const
 {
     if (format != 1)
     {
-        std::cout << "Invalid format: " << format << std::endl;
+        log_error << "Invalid format: " << format << std::endl;
         return false;
     }
     if (magic != datagram_magic_number)
     {
-        std::cout << "Invalid magic: " << magic << std::endl;
+        log_error << "Invalid magic: " << magic << std::endl;
         return false;
     }
     if (compute_checksum() != checksum)
     {
-        std::cout << "Invalid checksum: " << checksum << " computed: " << compute_checksum() << std::endl;
+        log_error << "Invalid checksum: " << checksum << " computed: " << compute_checksum() << std::endl;
         return false;
     }
     return true;

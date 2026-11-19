@@ -3,6 +3,7 @@
 #include "datagram.h"
 #include <optional>
 #include <iostream>
+#include "logger.h"
 
 std::optional<trainman::datagram> trainman::client::poll()
 {
@@ -12,7 +13,7 @@ std::optional<trainman::datagram> trainman::client::poll()
         const trainman::datagram_payload_struct *msg = result->payload();
         if (!msg->validate())
         {
-            std::cout << "Received invalid datagram" << std::endl;
+            log_warn << "Received invalid datagram" << std::endl;
             return std::nullopt;
         }
         else
@@ -28,7 +29,7 @@ bool trainman::client::write(trainman::datagram &_datagram)
     _datagram.payload()->prepare();
     if (!write_impl(_datagram))
     {
-        std::cout << "Failed to send datagram" << std::endl;
+        log_error << "Failed to send datagram" << std::endl;
         return false;
     } else {
         return true;

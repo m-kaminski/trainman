@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <sstream>
 #include "version.h"
+#include "logger.h"
 // --------------------------------------------------
 // Application entry point
 // --------------------------------------------------
@@ -42,13 +43,17 @@ int main(int argc, char **argv)
             auto request = opt.value();
             const trainman::datagram_payload_struct *msg = request.payload();
 
+            if (msg->message_code == (uint32_t)trainman::message_enum::module_parts)
+            {
+                trainman::log_info << "Received Module Parts: " << msg->message.module_parts.get_semaphore_count() << std::endl;
+            }
             if (msg->message_code == (uint32_t)trainman::message_enum::heartbeat)
             {
-                std::cout << "Received HBT: " << msg->message.heartbeat.heartbeat_ctr << std::endl;
+                trainman::log_debug << "Received HBT: " << msg->message.heartbeat.heartbeat_ctr << std::endl;
             }
             if (msg->message_code == (uint32_t)trainman::message_enum::train_semaphore_status)
             {
-                std::cout << "Received Semaphore Status: " << msg->message.train_semaphore_status.get_semaphore() << std::endl;
+                trainman::log_info << "Received Semaphore Status: " << msg->message.train_semaphore_status.get_semaphore() << std::endl;
             }
         }
     }

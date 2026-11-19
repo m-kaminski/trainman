@@ -5,7 +5,7 @@
 #include <sstream>
 #include "version.h"
 #include <chrono>
-
+#include "logger.h"
 // --------------------------------------------------
 // Application entry point
 // --------------------------------------------------
@@ -40,7 +40,7 @@ std::optional<trainman::datagram> set_train_semaphore(int argc, char **argv, tra
     }
     if (color_setting == trainman::train_semaphore_light_color::undefined)
     {
-        std::cout << "Incorrect color setting: " << color_str << std::endl;
+        trainman::log_error << "Incorrect color setting: " << color_str << std::endl;
         return std::nullopt;
     }
 
@@ -56,7 +56,7 @@ std::optional<trainman::datagram> set_train_semaphore(int argc, char **argv, tra
     }
     else
     {
-        std::cout << "Incorrect state setting: " << state_setting << std::endl;
+        trainman::log_error << "Incorrect state setting: " << state_setting << std::endl;
         return std::nullopt;
     }
 
@@ -121,13 +121,13 @@ int main(int argc, char **argv)
     }
     else
     {
-        std::cout << "Unknown subcommand: " << subcommand << std::endl;
+        trainman::log_error << "Unknown subcommand: " << subcommand << std::endl;
         return 1;
     }
 
     if (!d_opt)
     {
-        std::cout << "Failed to create datagram" << std::endl;
+        trainman::log_error << "Failed to create datagram" << std::endl;
         return 1;
     }
 
@@ -151,13 +151,13 @@ int main(int argc, char **argv)
             if (msg->message_code == (uint32_t)trainman::message_enum::module_parts)
             {
                 semaphore_count = msg->message.module_parts.get_semaphore_count();
-                std::cout << "Received Module Parts:\n * Semaphore Count: " << semaphore_count << std::endl;
+                trainman::log_info << "Received Module Parts:\n * Semaphore Count: " << semaphore_count << std::endl;
                 received_response = true;
             }
             if (msg->message_code == (uint32_t)trainman::message_enum::train_semaphore_status)
             {
                 auto semaphore = msg->message.train_semaphore_status.get_semaphore();
-                std::cout << "Received Semaphore Status:\n * " << semaphore << std::endl;
+                trainman::log_info << "Received Semaphore Status:\n * " << semaphore << std::endl;
                 received_response = true;
                 semaphore_info_received++;
             }

@@ -5,6 +5,7 @@
 #include <algorithm>
 
 #include "client.h"
+#include "logger.h"
 #include <array>
 #include <cstdint>
 #include <cstdio>
@@ -19,7 +20,7 @@ bool trainman::udp_socket_client::initialize()
     fd = socket(AF_INET, SOCK_DGRAM, 0);
     if (fd <= 0)
     {
-        std::cout << "Failed to create UDP socket" << std::endl;
+        log_error << "Failed to create UDP socket" << std::endl;
         return false;
     }
 
@@ -29,7 +30,7 @@ bool trainman::udp_socket_client::initialize()
     int result = getsockname(fd, (sockaddr *)&local, &len);
     if (result < 0)
     {
-        std::cout << "Failed to get local socket name" << std::endl;
+        log_error << "Failed to get local socket name" << std::endl;
         return false;
     }
     // ntohs(local.sin_port) == 0
@@ -42,7 +43,7 @@ bool trainman::udp_socket_client::initialize()
     result = bind(fd, (sockaddr *)&local, sizeof(local));
     if (result < 0)
     {
-        std::cout << "Failed to bind UDP socket" << std::endl;
+        log_error << "Failed to bind UDP socket" << std::endl;
         return false;
     }
 
@@ -52,7 +53,7 @@ bool trainman::udp_socket_client::initialize()
     result = getsockname(fd, (sockaddr *)&local, &len);
     if (result < 0)
     {
-        std::cout << "Failed to get local socket name after bind" << std::endl;
+        log_error << "Failed to get local socket name after bind" << std::endl;
         return false;
     }
 
@@ -71,7 +72,7 @@ bool trainman::udp_socket_client::initialize()
     if (setsockopt(fd, IPPROTO_IP, option,
                    &enabled, sizeof(enabled)) < 0)
     {
-        std::cout << "Failed to get enable receiving IP address reporting" << std::endl;
+        log_warn << "Failed to get enable receiving IP address reporting" << std::endl;
         return false;
     }
 
@@ -107,7 +108,7 @@ std::optional<trainman::datagram> trainman::udp_socket_client::poll_impl()
     if (received < 0)
     {
         if (errno != EAGAIN)
-            std::cout << "Failure to recvmsg: " << received << " Errno: " << errno << std::endl;
+            log_error << "Failure to recvmsg: " << received << " Errno: " << errno << std::endl;
         return std::nullopt;
     }
 
@@ -156,12 +157,12 @@ std::optional<trainman::datagram> trainman::udp_socket_client::poll_impl()
 
     if (!destination_found)
     {
-        std::cout << "Failed to determine destination IP address" << std::endl;
+        log_warn << "Failed to determine destination IP address" << std::endl;
     }
 
     trainman::ip_address recipient_ip_address(destination);
 
-    std::cout << "Received " << received << " bytes at "
+    log_trace << "Received " << received << " bytes at "
               << recipient_ip_address.str() << ':' << my_udp_port
               << ", from "
               << sender_ip_addr.str() << ':' << sender_udp_port << std::endl;
@@ -218,11 +219,11 @@ bool trainman::udp_socket_client::write_impl( trainman::datagram &_datagram)
             reinterpret_cast<sockaddr *>(&destination),
             sizeof(destination)) < 0)
     {
-        std::cout << "failed to connect to " << _datagram.get_recipent_ip().str() << ":" << _datagram.get_recipient_udp_port() << std::endl;
+        log_error << "failed to connect to " << _datagram.get_recipent_ip().str() << ":" << _datagram.get_recipient_udp_port() << std::endl;
         return 1;
     }
 
-    std::cout << "Sending " << _datagram.get_size() << "bytes datagram to " << _datagram.get_recipent_ip().str() << ":" << _datagram.get_recipient_udp_port() << std::endl;
+    log_trace << "Sending " << _datagram.get_size() << "bytes datagram to " << _datagram.get_recipent_ip().str() << ":" << _datagram.get_recipient_udp_port() << std::endl;
 
     const auto sent = ::send(
         fd,
@@ -232,7 +233,7 @@ bool trainman::udp_socket_client::write_impl( trainman::datagram &_datagram)
 
     if (sent != static_cast<ssize_t>(_datagram.get_size()))
     {
-        std::cout << "Failed to send datagram. Sent: " << sent << " Expected: " << _datagram.get_size() << std::endl;
+        log_error << "Failed to send datagram. Sent: " << sent << " Expected: " << _datagram.get_size() << std::endl;
         return 1;
     }
 
