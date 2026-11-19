@@ -2,6 +2,7 @@
 #include "module.h"
 #include <iostream>
 #include <optional>
+#include "logger.h"
 
 
 void trainman::module_control::module_control::module_control_main_loop(){
@@ -21,10 +22,10 @@ void trainman::module_control::module_control::module_control_main_loop(){
             auto request = opt.value();
             const trainman::datagram_payload_struct *msg = request.payload();
 
-            std::cout << "Command: " << msg->message_code << " Validation output: " << msg->validate() << std::endl;
+            trainman::log_info << "Command: " << msg->message_code << " Validation output: " << msg->validate() << std::endl;
             if (msg->message_code == (uint32_t)trainman::message_enum::set_train_semaphore)
             {
-                std::cout << "Setting Semaphore: " << msg->message.set_train_semaphore.get_semaphore_id()
+                trainman::log_info << "Setting Semaphore: " << msg->message.set_train_semaphore.get_semaphore_id()
                           << " Color: " << msg->message.set_train_semaphore.get_light_color()
                           << " Value: " << msg->message.set_train_semaphore.get_light_state() << std::endl;
 
@@ -39,22 +40,22 @@ void trainman::module_control::module_control::module_control_main_loop(){
                     }
                     else
                     {
-                        std::cout << "Semaphore pointer is null" << std::endl;
+                        trainman::log_warn << "Semaphore pointer is null" << std::endl;
                     }
                 }
                 else
                 {
-                    std::cout << "Semaphore not found" << std::endl;
+                    trainman::log_warn << "Semaphore not found" << std::endl;
                 }
                 // respond with state of all the semaphors
                 send_semaphore_data(*server, module_self, std::make_pair(request.get_sender_ip(), request.get_sender_udp_port()));
             }
             else if (msg->message_code == (uint32_t)trainman::message_enum::add_train_semaphore)
             {
-                std::cout << "Adding Semaphore: " << msg->message.add_train_semaphore.get_semaphore_id() << std::endl;
+                trainman::log_info << "Adding Semaphore: " << msg->message.add_train_semaphore.get_semaphore_id() << std::endl;
                 if (auto semaphore_opt = module_self.get_semaphore_by_id(msg->message.add_train_semaphore.get_semaphore_id()); semaphore_opt)
                 {
-                    std::cout << "Semaphore already exists" << std::endl;
+                    trainman::log_info << "Semaphore already exists" << std::endl;
                 }
                 else
                 {
@@ -64,14 +65,14 @@ void trainman::module_control::module_control::module_control_main_loop(){
                             msg->message.add_train_semaphore.get_i2c_address(),
                             msg->message.add_train_semaphore.get_i2c_bus(),
                             msg->message.add_train_semaphore.get_port()));
-                    std::cout << "Semaphore added" << std::endl;
+                    trainman::log_info << "Semaphore added" << std::endl;
                 }
                 // respond with state of all the semaphors
                 send_semaphore_data(*server, module_self, std::make_pair(request.get_sender_ip(), request.get_sender_udp_port()));
             }
             else if (msg->message_code == (uint32_t)trainman::message_enum::monitor)
             {
-                std::cout << "Initiate monitoring for client" << std::endl;
+                trainman::log_info << "Initiate monitoring for client" << std::endl;
                 monitor = std::make_pair(request.get_sender_ip(), request.get_sender_udp_port());
             }
         }
@@ -86,12 +87,12 @@ void trainman::module_control::module_control::module_control_main_loop(){
 
         if (!(iteration % 1000))
         {
-            std::cout << "Heartbeat: " << iteration / 1000 << ", "
+            trainman::log_trace << "Heartbeat: " << iteration / 1000 << ", "
                       << std::endl;
 
             for (auto &semaphore : module_self.get_semaphores())
             {
-                std::cout << semaphore << std::endl;
+                trainman::log_trace << semaphore << std::endl;
             }
             if (monitor)
             {

@@ -5,6 +5,7 @@
 #include <memory>
 #include "version.h"
 #include "module.h"
+#include "logger.h"
 
 #include "pico/stdlib.h"
 #include "hardware/watchdog.h"
@@ -56,7 +57,7 @@ int main()
     trainman::module_control::module_control module(ethernet, watchdog, time_abs);
     if (!ethernet->initialize())
     {
-        std::cout << "Ethernet initialization failed" << std::endl;
+        trainman::log_error << "Ethernet initialization failed" << std::endl;
 
         while (true)
         {

@@ -8,7 +8,7 @@
 #include <cstdint>
 #include <cstdio>
 #include "version.h"
-
+#include "logger.h"
 extern "C"
 {
 #include "wizchip_conf.h"
@@ -39,10 +39,10 @@ bool w5500_ethernet_server::initialize()
             nullptr,
             &dhcpTimer_))
     {
-        std::cout << "Failed to create DHCP timer" << std::endl;
+        trainman::log_error << "Failed to create DHCP timer" << std::endl;
         return false;
     }
-    std::cout << trainman::version::ascii_hline << std::endl;
+    trainman::log_regular << trainman::version::ascii_hline << std::endl;
     return true;
 }
 
@@ -60,7 +60,7 @@ std::optional<datagram> w5500_ethernet_server::poll_impl()
         status == DHCP_STOPPED)
     {
 
-        std::cout << "DHCP failed; restarting" << std::endl;
+        trainman::log_error << "DHCP failed; restarting" << std::endl;
 
         closeUdpSocket();
 
@@ -116,13 +116,13 @@ bool w5500_ethernet_server::write_impl( datagram &_datagram)
 
     if (sent < 0)
     {
-        std::cout << "sendto() failed: " << sent << std::endl;
+        trainman::log_error << "sendto() failed: " << sent << std::endl;
 
         return false;
     }
     else
     {
-        std::cout << "Sent " << sent << " bytes to " << _datagram.get_recipent_ip().str() << ":" << _datagram.get_recipient_udp_port() << std::endl;
+        trainman::log_error << "Sent " << sent << " bytes to " << _datagram.get_recipent_ip().str() << ":" << _datagram.get_recipient_udp_port() << std::endl;
         return true;
     }
 }
@@ -199,7 +199,7 @@ void w5500_ethernet_server::generateMacAddress()
 
     netInfo_.dhcp = NETINFO_DHCP;
 
-    std::cout << "Generated MAC address from board ID: "
+    trainman::log_info << "Generated MAC address from board ID: "
               << std::hex << unsigned(netInfo_.mac[0])
               << ":" << unsigned(netInfo_.mac[1])
               << ":" << unsigned(netInfo_.mac[2])
@@ -265,12 +265,12 @@ bool w5500_ethernet_server::initializeHardware()
     // Verify physical SPI connectivity.
     const auto version = getVERSIONR();
 
-    std::cout << "W5500 VERSION" << unsigned(version) << std::endl;
+    trainman::log_error << "W5500 VERSION" << unsigned(version) << std::endl;
     ;
 
     if (version != 0x04)
     {
-        std::cout << "W5500 VERSION mismatch: expected 0x04, got 0x" << std::hex << unsigned(version)
+        trainman::log_error << "W5500 VERSION mismatch: expected 0x04, got 0x" << std::hex << unsigned(version)
                   << "SPI communication failed" << std::dec << std::endl;
         return false;
     }
@@ -287,7 +287,7 @@ bool w5500_ethernet_server::initializeHardware()
             txSizes.data(),
             rxSizes.data()) != 0)
     {
-        std::cout << "W5500 init failed" << std::endl;
+        trainman::log_error << "W5500 init failed" << std::endl;
         return false;
     }
 
@@ -303,7 +303,7 @@ bool w5500_ethernet_server::initializeHardware()
 
 void w5500_ethernet_server::waitForLink()
 {
-    std::cout << "Waiting for Ethernet link..." << std::endl;
+    trainman::log_info << "Waiting for Ethernet link..." << std::endl;
 
     while (!(getPHYCFGR() & PHYCFGR_LNK_ON))
     {
@@ -312,9 +312,9 @@ void w5500_ethernet_server::waitForLink()
 
     const auto phy = getPHYCFGR();
 
-    std::cout << "PHYCFGR: 0x" << std::hex << unsigned(getPHYCFGR()) << std::dec << std::endl;
+    trainman::log_info << "PHYCFGR: 0x" << std::hex << unsigned(getPHYCFGR()) << std::dec << std::endl;
 
-    std::cout << "Ethernet link established: "
+    trainman::log_info << "Ethernet link established: "
               << ((phy & PHYCFGR_SPD_100)
                       ? "100"
                       : "10")
@@ -332,7 +332,7 @@ void w5500_ethernet_server::waitForLink()
 
 void w5500_ethernet_server::startDhcp()
 {
-    std::cout << "Starting DHCP client... startDhcp(): DHCP_init()..." << std::endl;
+    trainman::log_info << "Starting DHCP client... startDhcp(): DHCP_init()..." << std::endl;
     DHCP_init(
         DhcpSocket,
         dhcpBuffer_.data());
@@ -374,17 +374,17 @@ void w5500_ethernet_server::applyDhcpConfiguration()
     netInfo_.dhcp = NETINFO_DHCP;
 
     wizchip_setnetinfo(&netInfo_);
-    std::cout << trainman::version::ascii_hline << std::endl;
+    trainman::log_regular << trainman::version::ascii_hline << std::endl;
 
-    std::cout << "DHCP configuration acquired" << std::endl;
+    trainman::log_info << "DHCP configuration acquired" << std::endl;
 
     printIp("IP address", netInfo_.ip);
     printIp("Subnet mask", netInfo_.sn);
     printIp("Gateway", netInfo_.gw);
     printIp("DNS", netInfo_.dns);
 
-    std::cout << "DHCP lease time: " << getDHCPLeasetime() << " seconds" << std::endl;
-    std::cout << trainman::version::ascii_hline << std::endl;
+    trainman::log_info << "DHCP lease time: " << getDHCPLeasetime() << " seconds" << std::endl;
+    trainman::log_regular << trainman::version::ascii_hline << std::endl;
 
     dhcpReady_ = true;
     reopenUdp_ = true;
@@ -417,11 +417,11 @@ bool w5500_ethernet_server::openUdpSocket()
 
     if (result != UdpSocket)
     {
-        std::cout << "socket() failed: " << int(result) << std::endl;
+        trainman::log_error << "socket() failed: " << int(result) << std::endl;
         return false;
     }
 
-    std::cout << "UDP socket opened on port " << UdpPort << std::endl;
+    trainman::log_error << "UDP socket opened on port " << UdpPort << std::endl;
 
     return true;
 }
@@ -456,7 +456,7 @@ std::optional<datagram> w5500_ethernet_server::pollUdp()
 
     if (received < 0)
     {
-        std::cout << "recvfrom() failed: " << received << std::endl;
+        trainman::log_error << "recvfrom() failed: " << received << std::endl;
         return std::nullopt;
     }
 
@@ -466,7 +466,7 @@ std::optional<datagram> w5500_ethernet_server::pollUdp()
     }
     trainman::ip_address sender_ip_addr(sender_ip);
     trainman::udp_port sender_udp_port(sender_port);
-    std::cout << "Received " << received << " bytes from "
+    trainman::log_error << "Received " << received << " bytes from "
               << sender_ip_addr.str() << ':' << sender_udp_port << std::endl;
 
     datagram result(sender_ip_addr, sender_udp_port,
@@ -476,10 +476,10 @@ std::optional<datagram> w5500_ethernet_server::pollUdp()
 
     if (!result.payload()->validate())
     {
-        std::cout << "Received datagram failed validation" << std::endl;
+        trainman::log_warn << "Received datagram failed validation" << std::endl;
         return std::nullopt;
     } else {
-        std::cout << "Received datagram passed validation" << std::endl;
+        trainman::log_info << "Received datagram passed validation" << std::endl;
         return result;
     }
 }
@@ -492,7 +492,7 @@ void w5500_ethernet_server::printIp(
     const char *label,
     const uint8_t *ip)
 {
-    std::cout << label << ": "
+    trainman::log_info << label << ": "
               << unsigned(ip[0]) << '.'
               << unsigned(ip[1]) << '.'
               << unsigned(ip[2]) << '.'

@@ -12,7 +12,7 @@ int main(int argc, char **argv)
 {
     if (argc < 2)
     {
-        std::cout << "Usage: " << argv[0] << " <IP_ADDR>" << std::endl;
+        trainman::log_regular << "Usage: " << argv[0] << " <IP_ADDR>" << std::endl;
         return 1;
     }
 

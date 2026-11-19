@@ -15,7 +15,7 @@ std::optional<trainman::datagram> set_train_semaphore(int argc, char **argv, tra
 
     if (argc < 6)
     {
-        std::cout << "Usage: " << argv[0] << " <IP_ADDR> set <id> <color> <on/off>" << std::endl;
+        trainman::log_regular << "Usage: " << argv[0] << " <IP_ADDR> set <id> <color> <on/off>" << std::endl;
         return std::nullopt;
     }
 
@@ -76,7 +76,7 @@ std::optional<trainman::datagram> add_train_semaphore(int argc, char **argv, tra
 
     if (argc < 3)
     {
-        std::cout << "Usage: " << argv[0] << " <IP_ADDR> add <id>" << std::endl;
+        trainman::log_regular << "Usage: " << argv[0] << " <IP_ADDR> add <id>" << std::endl;
         return std::nullopt;
     }
 
@@ -98,7 +98,7 @@ int main(int argc, char **argv)
 {
     if (argc < 3)
     {
-        std::cout << "Usage: " << argv[0] << " <IP_ADDR> <subcommand>" << std::endl;
+        trainman::log_regular << "Usage: " << argv[0] << " <IP_ADDR> <subcommand>" << std::endl;
         return 1;
     }
 
@@ -136,7 +136,7 @@ int main(int argc, char **argv)
     c.initialize();
     c.write(d_opt.value());
 
-    std::cout << trainman::version::ascii_hline << std::endl;
+    trainman::log_regular << trainman::version::ascii_hline << std::endl;
     bool received_response = false;
     auto start = std::chrono::steady_clock::now();
     uint16_t semaphore_count = UINT16_MAX;
@@ -171,10 +171,10 @@ int main(int argc, char **argv)
     }
     if (!received_response)
     {
-        std::cout << trainman::version::ascii_hline << std::endl;
-        std::cout << "No response received within 1 second. Likely module offline or dead" << std::endl;
+        trainman::log_regular << trainman::version::ascii_hline << std::endl;
+        trainman::log_regular << "No response received within 1 second. Likely module offline or dead" << std::endl;
     }
-    std::cout << trainman::version::ascii_hline << std::endl;
+    trainman::log_regular << trainman::version::ascii_hline << std::endl;
 
     return 0;
 }
