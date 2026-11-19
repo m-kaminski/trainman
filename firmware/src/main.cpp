@@ -28,6 +28,15 @@ public:
     }
 };
 
+class time_abstraction_pico : public trainman::module_control::time_abstraction
+{
+public:
+    uint32_t wait_ms(uint32_t timespan_ms)
+    {
+        sleep_ms(timespan_ms);
+        return timespan_ms;
+    }
+};
 // --------------------------------------------------
 // Application entry point
 // --------------------------------------------------
@@ -43,8 +52,8 @@ int main()
     // Reset the MCU if the main loop stalls for 2 s.
 
     std::shared_ptr<trainman::module_control::watchdog_timer> watchdog(new watchdog_timer_pico(2000));
-
-    trainman::module_control::module_control module(ethernet, watchdog);
+    std::shared_ptr<trainman::module_control::time_abstraction> time_abs(new time_abstraction_pico);
+    trainman::module_control::module_control module(ethernet, watchdog, time_abs);
     if (!ethernet->initialize())
     {
         std::cout << "Ethernet initialization failed" << std::endl;

@@ -111,7 +111,7 @@ void trainman::module_control::module_control::module_control_main_loop(){
         }
 
         ++iteration;
-      //  sleep_ms(1);
+        time_abs->wait_ms(1);
     }
 }
 
