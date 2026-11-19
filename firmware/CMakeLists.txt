@@ -41,6 +41,7 @@ target_include_directories(trainman_firmware PRIVATE
 
 target_link_libraries(trainman_firmware PRIVATE
     trainman_common
+    module_control
 
     pico_stdlib
     pico_unique_id

@@ -78,6 +78,7 @@ endif()
 # --------------------------------------------------
 
 add_subdirectory(common)
+add_subdirectory(module_control)
 
 # --------------------------------------------------
 # Platform-specific targets

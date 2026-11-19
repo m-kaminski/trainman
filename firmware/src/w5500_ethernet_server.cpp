@@ -7,6 +7,7 @@
 #include <array>
 #include <cstdint>
 #include <cstdio>
+#include "version.h"
 
 extern "C"
 {
@@ -41,7 +42,7 @@ bool w5500_ethernet_server::initialize()
         std::cout << "Failed to create DHCP timer" << std::endl;
         return false;
     }
-
+    std::cout << trainman::version::ascii_hline << std::endl;
     return true;
 }
 
@@ -373,6 +374,7 @@ void w5500_ethernet_server::applyDhcpConfiguration()
     netInfo_.dhcp = NETINFO_DHCP;
 
     wizchip_setnetinfo(&netInfo_);
+    std::cout << trainman::version::ascii_hline << std::endl;
 
     std::cout << "DHCP configuration acquired" << std::endl;
 
@@ -382,6 +384,7 @@ void w5500_ethernet_server::applyDhcpConfiguration()
     printIp("DNS", netInfo_.dns);
 
     std::cout << "DHCP lease time: " << getDHCPLeasetime() << " seconds" << std::endl;
+    std::cout << trainman::version::ascii_hline << std::endl;
 
     dhcpReady_ = true;
     reopenUdp_ = true;
