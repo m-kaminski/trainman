@@ -16,7 +16,7 @@ If forget to recurse submodules, can do:
 ## For PICO:
 
 Config command:
-  ```
+ ```
  cmake \
     --preset pico2-debug \
     -DPICO_SDK_PATH="$PICO_SDK_PATH" \

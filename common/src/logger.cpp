@@ -49,42 +49,41 @@ namespace trainman
             std::ptrdiff_t count = pptr() - pbase();
             if (count > 0)
             {
-                print_buffer(std::string(pbase(), count));
+                auto s = std::string(pbase(), count);
                 pbump(-static_cast<int>(count));
+                print_buffer(s);
             }
             return 0;
         }
 
-        void print_buffer(const std::string &s)
+        void print_line(const std::string::const_iterator &begin, const std::string::const_iterator &end)
         {
-            auto it = std::find(s.begin(), s.end(), '\n');
-
-            if (newline)
+            if (!prefix.empty())
             {
-                if (!prefix.empty())
-                {
-                    std::cout << "[" << prefix << "]: ";
-                }
-                else
-                {
-                    std::cout << "         ";
-                }
-            }
-            std::cout << std::string(s.begin(), it);
-
-            if (it == s.end())
-            {
-                std::cout << std::flush;
-                newline = false;
+                std::cout << "[" << prefix << "]: ";
             }
             else
             {
-                std::cout << std::endl;
-                newline = true;
-                if (it + 1 != s.end()) {
-                    print_buffer(std::string(it + 1, s.end()));
-                }
+                std::cout << "         ";
             }
+            std::cout << std::string(begin, end) << std::endl;
+            newline = true;
+        }
+
+        void print_buffer(const std::string &s)
+        {
+            std::string::const_iterator it1 = s.begin();
+            while (1)
+            {
+                std::string::const_iterator it2 = std::find(it1, s.end(), '\n');
+                if (it2 == s.end())
+                {
+                    sputn(&*it1, std::distance(it1, it2));
+                    break;
+                }
+                print_line(it1, it2);
+                it1 = it2 + 1; // Move past the newline character
+            };
         }
         bool newline;
         std::string prefix;
