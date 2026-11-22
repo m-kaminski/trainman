@@ -265,7 +265,7 @@ bool w5500_ethernet_server::initializeHardware()
     // Verify physical SPI connectivity.
     const auto version = getVERSIONR();
 
-    trainman::log_error << "W5500 VERSION" << unsigned(version) << std::endl;
+    trainman::log_info << "W5500 VERSION: " << unsigned(version) << std::endl;
     ;
 
     if (version != 0x04)
@@ -421,7 +421,7 @@ bool w5500_ethernet_server::openUdpSocket()
         return false;
     }
 
-    trainman::log_error << "UDP socket opened on port " << UdpPort << std::endl;
+    trainman::log_info << "UDP socket opened on port " << UdpPort << std::endl;
 
     return true;
 }

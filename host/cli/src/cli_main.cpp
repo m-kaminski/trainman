@@ -136,7 +136,6 @@ int main(int argc, char **argv)
     c.initialize();
     c.write(d_opt.value());
 
-    trainman::log_regular << trainman::version::ascii_hline << std::endl;
     bool received_response = false;
     auto start = std::chrono::steady_clock::now();
     uint16_t semaphore_count = UINT16_MAX;
@@ -156,8 +155,11 @@ int main(int argc, char **argv)
             }
             if (msg->message_code == (uint32_t)trainman::message_enum::train_semaphore_status)
             {
-                auto semaphore = msg->message.train_semaphore_status.get_semaphore();
-                trainman::log_info << "Received Semaphore Status:\n * " << semaphore << std::endl;
+                auto semaphore = msg->message.train_semaphore_status.get_semaphore();                
+                if (0 == semaphore_info_received) {
+                    trainman::log_regular << "Received Semaphore Status:" << std::endl;
+                }
+                trainman::log_regular << " * " << semaphore << std::endl;
                 received_response = true;
                 semaphore_info_received++;
             }
