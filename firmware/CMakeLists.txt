@@ -56,3 +56,26 @@ pico_enable_stdio_uart(trainman_firmware 0)
 
 # Generate ELF, UF2 and other firmware outputs.
 pico_add_extra_outputs(trainman_firmware)
+
+# --------------------------------------------------
+# Display Test
+# --------------------------------------------------
+
+
+add_executable(display_test
+    src/display_test.cpp
+)
+
+target_include_directories(display_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(display_test PRIVATE
+    pico_stdlib
+    hardware_i2c
+)
+
+pico_enable_stdio_usb(display_test 1)
+pico_enable_stdio_uart(display_test 0)
+
+pico_add_extra_outputs(display_test)
