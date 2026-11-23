@@ -33,6 +33,7 @@ target_compile_definitions(wiznet PUBLIC
 add_executable(trainman_firmware
     src/main.cpp
     src/w5500_ethernet_server.cpp
+    src/ssd1306.cpp
 )
 
 target_include_directories(trainman_firmware PRIVATE
@@ -46,6 +47,7 @@ target_link_libraries(trainman_firmware PRIVATE
     pico_stdlib
     pico_unique_id
     hardware_spi
+    hardware_i2c
 
     wiznet
 )
@@ -64,6 +66,7 @@ pico_add_extra_outputs(trainman_firmware)
 
 add_executable(display_test
     src/display_test.cpp
+    src/ssd1306.cpp
 )
 
 target_include_directories(display_test PRIVATE
@@ -73,6 +76,7 @@ target_include_directories(display_test PRIVATE
 target_link_libraries(display_test PRIVATE
     pico_stdlib
     hardware_i2c
+    trainman_common
 )
 
 pico_enable_stdio_usb(display_test 1)

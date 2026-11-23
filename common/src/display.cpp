@@ -1,0 +1,170 @@
+#include "display.h"
+
+void trainman::display::hline(int x, int y, int width)
+{
+    for (int i = 0; i < width; ++i)
+    {
+        pixel(x + i, y);
+    }
+}
+
+void trainman::display::vline(int x, int y, int height)
+{
+    for (int i = 0; i < height; ++i)
+    {
+        pixel(x, y + i);
+    }
+}
+
+void trainman::display::rect(int x, int y, int width, int height)
+{
+    if (width <= 0 || height <= 0)
+    {
+        return;
+    }
+
+    hline(x, y, width);
+    hline(x, y + height - 1, width);
+    vline(x, y, height);
+    vline(x + width - 1, y, height);
+}
+
+void trainman::display::fill_rect(
+    int x, int y,
+    int width, int height,
+    bool on)
+{
+    for (int dy = 0; dy < height; ++dy)
+    {
+        for (int dx = 0; dx < width; ++dx)
+        {
+            pixel(x + dx, y + dy, on);
+        }
+    }
+}
+
+void trainman::display::character(int x, int y, char c)
+{
+    const auto glyph = get_glyph(c);
+
+    for (int col = 0; col < 5; ++col)
+    {
+        for (int row = 0; row < 7; ++row)
+        {
+            const bool on =
+                (glyph[col] >> row) & 1u;
+
+            pixel(x + col, y + row, on);
+        }
+    }
+
+    // One blank column between characters
+    for (int row = 0; row < 7; ++row)
+    {
+        pixel(x + 5, y + row, false);
+    }
+}
+
+void trainman::display::text(
+    int x,
+    int y,
+    std::string_view str)
+{
+    const int startX = x;
+
+    for (char c : str)
+    {
+        if (c == '\n')
+        {
+            x = startX;
+            y += 8;
+            continue;
+        }
+
+        character(x, y, c);
+        x += 6;
+    }
+}
+
+trainman::display::glyph trainman::display::get_glyph(char c)
+{
+    // Lowercase rendered as uppercase.
+    if (c >= 'a' && c <= 'z')
+    {
+        c -= 'a' - 'A';
+    }
+
+    static constexpr glyph letters[] = {
+        {0x7E, 0x11, 0x11, 0x11, 0x7E}, // A
+        {0x7F, 0x49, 0x49, 0x49, 0x36}, // B
+        {0x3E, 0x41, 0x41, 0x41, 0x22}, // C
+        {0x7F, 0x41, 0x41, 0x22, 0x1C}, // D
+        {0x7F, 0x49, 0x49, 0x49, 0x41}, // E
+        {0x7F, 0x09, 0x09, 0x09, 0x01}, // F
+        {0x3E, 0x41, 0x49, 0x49, 0x7A}, // G
+        {0x7F, 0x08, 0x08, 0x08, 0x7F}, // H
+        {0x00, 0x41, 0x7F, 0x41, 0x00}, // I
+        {0x20, 0x40, 0x41, 0x3F, 0x01}, // J
+        {0x7F, 0x08, 0x14, 0x22, 0x41}, // K
+        {0x7F, 0x40, 0x40, 0x40, 0x40}, // L
+        {0x7F, 0x02, 0x0C, 0x02, 0x7F}, // M
+        {0x7F, 0x04, 0x08, 0x10, 0x7F}, // N
+        {0x3E, 0x41, 0x41, 0x41, 0x3E}, // O
+        {0x7F, 0x09, 0x09, 0x09, 0x06}, // P
+        {0x3E, 0x41, 0x51, 0x21, 0x5E}, // Q
+        {0x7F, 0x09, 0x19, 0x29, 0x46}, // R
+        {0x46, 0x49, 0x49, 0x49, 0x31}, // S
+        {0x01, 0x01, 0x7F, 0x01, 0x01}, // T
+        {0x3F, 0x40, 0x40, 0x40, 0x3F}, // U
+        {0x1F, 0x20, 0x40, 0x20, 0x1F}, // V
+        {0x3F, 0x40, 0x38, 0x40, 0x3F}, // W
+        {0x63, 0x14, 0x08, 0x14, 0x63}, // X
+        {0x07, 0x08, 0x70, 0x08, 0x07}, // Y
+        {0x61, 0x51, 0x49, 0x45, 0x43}  // Z
+    };
+
+    static constexpr glyph digits[] = {
+        {0x3E, 0x51, 0x49, 0x45, 0x3E}, // 0
+        {0x00, 0x42, 0x7F, 0x40, 0x00}, // 1
+        {0x42, 0x61, 0x51, 0x49, 0x46}, // 2
+        {0x21, 0x41, 0x45, 0x4B, 0x31}, // 3
+        {0x18, 0x14, 0x12, 0x7F, 0x10}, // 4
+        {0x27, 0x45, 0x45, 0x45, 0x39}, // 5
+        {0x3C, 0x4A, 0x49, 0x49, 0x30}, // 6
+        {0x01, 0x71, 0x09, 0x05, 0x03}, // 7
+        {0x36, 0x49, 0x49, 0x49, 0x36}, // 8
+        {0x06, 0x49, 0x49, 0x29, 0x1E}  // 9
+    };
+
+    if (c >= 'A' && c <= 'Z')
+    {
+        return letters[c - 'A'];
+    }
+
+    if (c >= '0' && c <= '9')
+    {
+        return digits[c - '0'];
+    }
+
+    switch (c)
+    {
+    case ' ':
+        return {0, 0, 0, 0, 0};
+    case '.':
+        return {0, 0x60, 0x60, 0, 0};
+    case ':':
+        return {0, 0x36, 0x36, 0, 0};
+    case '-':
+        return {0x08, 0x08, 0x08, 0x08, 0x08};
+    case '/':
+        return {0x20, 0x10, 0x08, 0x04, 0x02};
+    case '_':
+        return {0x40, 0x40, 0x40, 0x40, 0x40};
+    case '!':
+        return {0, 0, 0x5F, 0, 0};
+    case '+':
+        return {0x08, 0x08, 0x3E, 0x08, 0x08};
+    default:
+        return {0x02, 0x01, 0x51, 0x09, 0x06};
+    }
+}

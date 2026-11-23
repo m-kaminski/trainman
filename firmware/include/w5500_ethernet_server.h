@@ -24,12 +24,14 @@ namespace trainman
 
         bool initialize();
 
-
         bool ready() const;
-protected:
+        std::optional<std::pair<ip_address, udp_port>> get_ip_udp();
+
+    protected:
         std::optional<datagram> poll_impl();
 
-        bool write_impl( datagram &_datagram);
+        bool write_impl(datagram &_datagram);
+
     private:
         // --------------------------------------------------
         // Hardware configuration
@@ -51,6 +53,7 @@ protected:
         static constexpr uint8_t DhcpSocket = 1;
 
         static constexpr uint16_t UdpPort = 50000;
+        static std::optional<ip_address> self_ip_address;
 
         static constexpr std::size_t BufferSize = 2048;
 

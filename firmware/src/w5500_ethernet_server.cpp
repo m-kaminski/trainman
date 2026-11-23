@@ -50,6 +50,17 @@ bool w5500_ethernet_server::ready() const
 {
     return dhcpReady_ && udpOpened_;
 }
+        std::optional<std::pair<ip_address, udp_port>> w5500_ethernet_server::get_ip_udp()
+        {
+            if (!self_ip_address)
+            {
+                return std::nullopt;
+            }
+            else
+            {
+                return std::make_pair(self_ip_address.value(), UdpPort);
+            }
+        }
 
 std::optional<datagram> w5500_ethernet_server::poll_impl()
 {
@@ -383,6 +394,9 @@ void w5500_ethernet_server::applyDhcpConfiguration()
     printIp("Gateway", netInfo_.gw);
     printIp("DNS", netInfo_.dns);
 
+    //self_ip_address   = ip_address(netInfo_.ip);
+    //std::optional<ip_address> new_self_address();
+    self_ip_address.emplace(std::to_array(netInfo_.ip));//  .swap(new_self_address);
     trainman::log_info << "DHCP lease time: " << getDHCPLeasetime() << " seconds" << std::endl;
     trainman::log_regular << trainman::version::ascii_hline << std::endl;
 
@@ -498,3 +512,5 @@ void w5500_ethernet_server::printIp(
               << unsigned(ip[2]) << '.'
               << unsigned(ip[3]) << std::endl;
 }
+
+        std::optional<ip_address> w5500_ethernet_server::self_ip_address;

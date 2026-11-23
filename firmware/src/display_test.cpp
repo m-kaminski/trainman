@@ -1,6 +1,6 @@
 
 #include <cstdio>
-
+#include <memory>
 #include "pico/stdlib.h"
 #include "hardware/i2c.h"
 
@@ -24,13 +24,15 @@ int main()
     gpio_pull_up(SDA_PIN);
     gpio_pull_up(SCL_PIN);
 
-            sleep_ms(5000);
-    SSD1306 display(i2c1, 0x3C);
+    sleep_ms(5000);
+    std::shared_ptr<trainman::display> display(new ssd1306(i2c1, 0x3C));
 
-    if (!display.init()) {
+    if (!display->init())
+    {
         printf("SSD1306 initialization failed\n");
 
-        while (true) {
+        while (true)
+        {
             sleep_ms(1000);
         }
     }
@@ -39,13 +41,14 @@ int main()
 
     unsigned int seconds = 0;
 
-    while (true) {
-        display.clear();
+    while (true)
+    {
+        display->clear();
 
-        display.text(0, 0, "TRAINMAN V0.1");
-        display.hline(0, 8, 128);
+        display->text(0, 0, "TRAINMAN V0.1");
+        display->hline(0, 8, 128);
 
-        display.text(0, 11, "SYSTEM: READY");
+        display->text(0, 11, "SYSTEM: READY");
 
         char buffer[32];
 
@@ -53,12 +56,12 @@ int main()
             buffer,
             sizeof(buffer),
             "UPTIME: %u S",
-            seconds
-        );
+            seconds);
 
-        display.text(0, 22, buffer);
+        display->text(0, 22, buffer);
 
-        if (!display.show()) {
+        if (!display->show())
+        {
             printf("SSD1306 update failed\n");
         }
 

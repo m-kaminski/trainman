@@ -2,12 +2,12 @@
 #include "module.h"
 #include <iostream>
 #include <optional>
+#include <sstream>
 #include "logger.h"
 
+void trainman::module_control::module_control::module_control_main_loop()
+{
 
-void trainman::module_control::module_control::module_control_main_loop(){
-
-    ::trainman::module module_self;
     std::optional<std::pair<trainman::ip_address, trainman::udp_port>> monitor;
     std::uint32_t iteration = 0;
 
@@ -26,8 +26,8 @@ void trainman::module_control::module_control::module_control_main_loop(){
             if (msg->message_code == (uint32_t)trainman::message_enum::set_train_semaphore)
             {
                 trainman::log_info << "Setting Semaphore: " << msg->message.set_train_semaphore.get_semaphore_id()
-                          << " Color: " << msg->message.set_train_semaphore.get_light_color()
-                          << " Value: " << msg->message.set_train_semaphore.get_light_state() << std::endl;
+                                   << " Color: " << msg->message.set_train_semaphore.get_light_color()
+                                   << " Value: " << msg->message.set_train_semaphore.get_light_state() << std::endl;
 
                 auto semaphore_opt = module_self.get_semaphore_by_id(msg->message.set_train_semaphore.get_semaphore_id());
                 if (semaphore_opt)
@@ -48,7 +48,7 @@ void trainman::module_control::module_control::module_control_main_loop(){
                     trainman::log_warn << "Semaphore not found" << std::endl;
                 }
                 // respond with state of all the semaphors
-                send_semaphore_data(*server, module_self, std::make_pair(request.get_sender_ip(), request.get_sender_udp_port()));
+                send_semaphore_data(std::make_pair(request.get_sender_ip(), request.get_sender_udp_port()));
             }
             else if (msg->message_code == (uint32_t)trainman::message_enum::add_train_semaphore)
             {
@@ -68,7 +68,7 @@ void trainman::module_control::module_control::module_control_main_loop(){
                     trainman::log_info << "Semaphore added" << std::endl;
                 }
                 // respond with state of all the semaphors
-                send_semaphore_data(*server, module_self, std::make_pair(request.get_sender_ip(), request.get_sender_udp_port()));
+                send_semaphore_data(std::make_pair(request.get_sender_ip(), request.get_sender_udp_port()));
             }
             else if (msg->message_code == (uint32_t)trainman::message_enum::monitor)
             {
@@ -88,7 +88,7 @@ void trainman::module_control::module_control::module_control_main_loop(){
         if (!(iteration % 1000))
         {
             trainman::log_trace << "Heartbeat: " << iteration / 1000 << ", "
-                      << std::endl;
+                                << std::endl;
 
             for (auto &semaphore : module_self.get_semaphores())
             {
@@ -107,16 +107,42 @@ void trainman::module_control::module_control::module_control_main_loop(){
                 trainman::datagram d(ip_udp.first, ip_udp.second, &msg);
                 server->write(d);
 
-                send_semaphore_data(*server, module_self, ip_udp);
+                send_semaphore_data(ip_udp);
             }
         }
+
+        update_display();
 
         ++iteration;
         time_abs->wait_ms(1);
     }
 }
+void trainman::module_control::module_control::update_display()
+{
 
-void trainman::module_control::module_control::send_semaphore_data(trainman::server &server, trainman::module &module_self, std::pair<trainman::ip_address, trainman::udp_port> ip_udp)
+    display->clear();
+
+    display->text(0, 0, "TRAINMAN V0.1");
+    display->hline(0, 8, 128);
+
+    auto ip_udp = server->get_ip_udp();
+    if (ip_udp)
+    {
+        std::stringstream ss;
+        ss << ip_udp.value().first.str() << ":" << ip_udp.value().second;
+        display->text(0, 22, ss.str());
+    }
+    else
+    {
+        display->text(0, 22, "Booting...");
+    }
+    if (!display->show())
+    {
+        printf("SSD1306 update failed\n");
+    }
+}
+
+void trainman::module_control::module_control::send_semaphore_data(std::pair<trainman::ip_address, trainman::udp_port> ip_udp)
 {
     trainman::datagram_payload_struct msg;
     {
@@ -124,7 +150,7 @@ void trainman::module_control::module_control::send_semaphore_data(trainman::ser
         new (&msg.message.module_parts) trainman::message_module_parts(module_self.get_semaphore_count(), 0, 0, 0);
         // generate datagram
         trainman::datagram d(ip_udp.first, ip_udp.second, &msg);
-        server.write(d);
+        server->write(d);
     }
 
     for (size_t i = 0; i < module_self.get_semaphore_count(); ++i)
@@ -138,6 +164,6 @@ void trainman::module_control::module_control::send_semaphore_data(trainman::ser
 
         // generate datagram
         trainman::datagram d(ip_udp.first, ip_udp.second, &msg);
-        server.write(d);
+        server->write(d);
     }
 }

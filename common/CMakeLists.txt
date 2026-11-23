@@ -20,6 +20,7 @@ add_library(trainman_common STATIC
     src/client.cpp
     src/module.cpp
     src/logger.cpp
+    src/display.cpp
 )
 
 target_compile_definitions(trainman_common PUBLIC
