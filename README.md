@@ -131,14 +131,14 @@ openocd --version
 
 #install Pico SDK
 
-mkdir -p ~/development/pico
-cd ~/development/pico
+mkdir -p ~/PROGRAMMING/pico
+cd ~/PROGRAMMING/pico
 
 git clone --recurse-submodules \
     https://github.com/raspberrypi/pico-sdk.git
 
 # Set the SDK location in your environment:
-echo 'export PICO_SDK_PATH="$HOME/development/pico/pico-sdk"' \
+echo 'export PICO_SDK_PATH="$HOME/PROGRAMMING/pico/pico-sdk"' \
     >> ~/.zshrc
 
 source ~/.zshrc
@@ -155,7 +155,7 @@ git submodule update --init --recursive
 
 # install picotool
 
-cd ~/development/pico
+cd ~/PROGRAMMING/pico
 
 git clone https://github.com/raspberrypi/picotool.git
 
@@ -170,11 +170,22 @@ sudo cmake --install build
 ## Rocky Linux
 
 ```
+Add USB group, ad oneself to tty and usb groups
+sudo groupadd usb
+sudo usermod -aG usb $USER
+sudo usermod -aG tty $USER
+# to switch group memberships without rebooting
+newgrp usb
+newgrp tty
 
-# 2.1 Install native development dependencies
-sudo dnf groupinstall "Development Tools"
+# 2.1 Install native PROGRAMMING dependencies
+sudo dnf install -y epel-release
+sudo dnf config-manager --set-enabled crb # enable code-ready builders 
 
-sudo dnf install \
+
+sudo dnf groupinstall "Development Tools" -y
+
+sudo dnf install -y \
     git \
     cmake \
     ninja-build \
@@ -183,39 +194,41 @@ sudo dnf install \
     pkgconf-pkg-config \
     wget \
     tar \
-    xz
-sudo dnf install epel-release
-sudo dnf install jimtcl jimtcl-devel pkgconf-pkg-config
+    xz \
+    pkgconf-pkg-config 
 
-sudo dnf install epel-release
 
-sudo dnf config-manager --set-enabled crb
 
 # 2.2 Install the Arm GNU toolchain
-mkdir -p ~/development/toolchains
+
+cd Downloads
+wget https://gitlab.arm.com/api/v4/projects/tooling%2Fgnu-toolchains-for-arm/packages/generic/gnu-toolchain/15.3.rel2/arm-gnu-toolchain-15.3.rel2-x86_64-arm-none-eabi.tar.xz
+# or manually get most recent one from https://gitlab.arm.com/tooling/gnu-toolchains-for-arm
+
+mkdir -p ~/PROGRAMMING/toolchains
 
 tar -xf ~/Downloads/arm-gnu-toolchain-*-x86_64-arm-none-eabi.tar.xz \
-    -C ~/development/toolchains
+    -C ~/PROGRAMMING/toolchains
 
-cd ~/development/toolchains
+cd ~/PROGRAMMING/toolchains
 
 ln -s "$(find "$PWD" -maxdepth 1 -type d \
     -name 'arm-gnu-toolchain-*' | head -n 1)" \
     arm-gnu
 
-echo 'export PATH="$HOME/development/toolchains/arm-gnu/bin:$PATH"' \
+echo 'export PATH="$HOME/PROGRAMMING/toolchains/arm-gnu/bin:$PATH"' \
     >> ~/.bashrc
 
 source ~/.bashrc
 
 # 2.3 Install the SDK
-mkdir -p ~/development/pico
-cd ~/development/pico
+mkdir -p ~/PROGRAMMING/pico
+cd ~/PROGRAMMING/pico
 
 git clone --recurse-submodules \
     https://github.com/raspberrypi/pico-sdk.git
 
-echo 'export PICO_SDK_PATH="$HOME/development/pico/pico-sdk"' \
+echo 'export PICO_SDK_PATH="$HOME/PROGRAMMING/pico/pico-sdk"' \
     >> ~/.bashrc
 
 source ~/.bashrc
@@ -227,7 +240,7 @@ git checkout 2.3.1
 git submodule update --init --recursive
 
 # 2.4 Install Picotool
-cd ~/development/pico
+cd ~/PROGRAMMING/pico
 
 git clone https://github.com/raspberrypi/picotool.git
 
@@ -254,16 +267,18 @@ sudo dnf install \
     hidapi-devel \
     libusb1-devel
 
-cd ~/development/pico
+cd ~/PROGRAMMING/pico
 
 git clone --recurse-submodules \
     https://github.com/raspberrypi/openocd.git
 
 cd openocd
 
-./bootstrap
+./bootstrap with-submodules
+# note: In case of failure can replace libjaylink with https://github.com/damienhackett-eaton/libjaylink
 
 ./configure \
+    --enable-internal-jimtcl \
     --enable-cmsis-dap
 
 make -j"$(nproc)"
@@ -285,7 +300,6 @@ SUBSYSTEM=="tty", ATTRS{idVendor}=="2e8a", ATTRS{idProduct}=="000c", MODE="0660"
 
 sudo udevadm control --reload-rules && sudo udevadm trigger
 
-sudo usermod -aG tty $USER
 
 ```
 
