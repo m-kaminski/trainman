@@ -17,7 +17,7 @@ If forget to recurse submodules, can do:
 
 Config command:
  ```
- cmake \
+cmake \
     --preset pico2-debug \
     -DPICO_SDK_PATH="$PICO_SDK_PATH" \
     -DPICO_COMPILER=pico_arm_cortex_m33_gcc \
@@ -29,7 +29,7 @@ Build command:
 
 Flash command through Debug Link
  ```
-   openocd \
+openocd \
        -f interface/cmsis-dap.cfg \
        -f target/rp2350.cfg \
        -c "adapter speed 5000" \
@@ -38,11 +38,15 @@ Flash command through Debug Link
 
 Flash command with BOOTSEL
  ```
-  picotool load -f build/pico2-debug/firmware/trainman_firmware.uf2 -vx 
+picotool load -f build/pico2-debug/firmware/trainman_firmware.uf2 -vx 
  ```
  (alternatively copy file to whatever is exposed as mass storage device)
 
-Connect to target: ` minicom -D /dev/ttyACM0 -b 115200 --metakey `
+Connect to target: 
+```
+minicom -D /dev/ttyACM0 -b 115200 --metakey 
+minicom -D /dev/ttyACM1 -b 115200 --metakey # sometimes 
+```
 
 Disconnect: `  Alt+X  ` (on Linux) or `  Esc+X ` (on a Mac)
 
@@ -174,9 +178,12 @@ Add USB group, ad oneself to tty and usb groups
 sudo groupadd usb
 sudo usermod -aG usb $USER
 sudo usermod -aG tty $USER
+sudo usermod -aG dialout $USER
+
 # to switch group memberships without rebooting
 newgrp usb
 newgrp tty
+newgrp dialout
 
 # 2.1 Install native PROGRAMMING dependencies
 sudo dnf install -y epel-release
@@ -195,7 +202,8 @@ sudo dnf install -y \
     wget \
     tar \
     xz \
-    pkgconf-pkg-config 
+    pkgconf-pkg-config \
+    minicom
 
 
 
@@ -252,8 +260,6 @@ sudo cmake --install build
 
 sudo cp udev/*.rules /etc/udev/rules.d/
 
-sudo udevadm control --reload-rules
-sudo udevadm trigger
 
 # 2.5 Install OpenOCD
 
@@ -288,17 +294,19 @@ sudo make install
 sudo cp contrib/60-openocd.rules \
     /etc/udev/rules.d/
 
-sudo udevadm control --reload-rules
-sudo udevadm trigger
 
 
-# Serial permissions in udev
+# All subsystems permissions for RP debug bridge in udev
 edit /etc/udev/rules.d/99-serial-permissions.rules
 
 SUBSYSTEM=="tty", ATTRS{idVendor}=="2e8a", ATTRS{idProduct}=="000c", MODE="0660", GROUP="tty"
+SUBSYSTEM=="usb", ATTR{idVendor}=="2e8a", ATTR{idProduct}=="000c", MODE="0666", GROUP="plugdev"
+KERNEL=="hidraw*", ATTRS{idVendor}=="2e8a", ATTRS{idProduct}=="000c", MODE="0666", GROUP="plugdev"
 
 
-sudo udevadm control --reload-rules && sudo udevadm trigger
+# Make new UDEV rules (picotool, openocd and USB) effective immediately
+sudo udevadm control --reload-rules 
+sudo udevadm trigger
 
 
 ```
