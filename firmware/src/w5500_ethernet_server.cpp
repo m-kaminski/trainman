@@ -274,6 +274,8 @@ bool w5500_ethernet_server::initializeHardware()
         &w5500_ethernet_server::writeBurst);
 
     // Verify physical SPI connectivity.
+
+
     const auto version = getVERSIONR();
 
     trainman::log_info << "W5500 VERSION: " << unsigned(version) << std::endl;
@@ -312,13 +314,49 @@ bool w5500_ethernet_server::initializeHardware()
 // Ethernet PHY
 // --------------------------------------------------
 
+
+void diagnose_phy() {
+    const uint8_t phy = getPHYCFGR();
+
+    std::printf("PHYCFGR = 0x%02X\n", phy);
+    std::printf("PHY reset released: %s\n",
+                (phy & 0x80) ? "YES" : "NO");
+    std::printf("Mode source: %s\n",
+                (phy & 0x40) ? "REGISTER" : "HARDWARE");
+    std::printf("Operating mode: %u\n",
+                (phy >> 3) & 0x07);
+    std::printf("Link: %s\n",
+                (phy & 0x01) ? "UP" : "DOWN");
+}
+
+void restart_phy() {
+    // Select software-controlled, all-capable
+    // auto-negotiation mode.
+    setPHYCFGR(0xF8);
+
+    // Reset the PHY.
+    setPHYCFGR(0x78);
+    sleep_ms(10);
+
+    // Release reset.
+    setPHYCFGR(0xF8);
+
+    // Allow time for Ethernet auto-negotiation.
+    sleep_ms(2000);
+
+    diagnose_phy();
+}
+
 void w5500_ethernet_server::waitForLink()
 {
     trainman::log_info << "Waiting for Ethernet link..." << std::endl;
 
+    
     while (!(getPHYCFGR() & PHYCFGR_LNK_ON))
     {
-        sleep_ms(250);
+
+      restart_phy();
+      sleep_ms(250);
     }
 
     const auto phy = getPHYCFGR();

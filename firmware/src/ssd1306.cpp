@@ -1,5 +1,5 @@
 #include "ssd1306.h"
-
+#include "logger.h"
 ssd1306::ssd1306(
     i2c_inst_t *bus,
     uint8_t address)
@@ -18,7 +18,7 @@ bool ssd1306::init()
 
         0xAE,       // Display OFF
         0xD5, 0x80, // Clock divider
-        0xA8, 0x1F, // Multiplex ratio: 32 rows
+        0xA8, 0x3F, // Multiplex ratio: 64 rows
         0xD3, 0x00, // Display offset
         0x40,       // Start line = 0
 
@@ -27,7 +27,7 @@ bool ssd1306::init()
 
         0xA1,       // Segment remap
         0xC8,       // Reverse COM scan direction
-        0xDA, 0x02, // COM configuration for 128x32
+        0xDA, 0x12, // COM configuration for 128x64
 
         0x81, 0x8F, // Contrast
         0xD9, 0xF1, // Precharge period
@@ -40,6 +40,7 @@ bool ssd1306::init()
 
     if (!write(commands, sizeof(commands)))
     {
+      trainman::log_error << "Failed initial setup command" << std::endl;
         return false;
     }
 
@@ -47,11 +48,19 @@ bool ssd1306::init()
 
     if (!show())
     {
+      trainman::log_error << "Failed initial show command" << std::endl;
         return false;
     }
 
     const uint8_t on[] = {0x00, 0xAF};
-    return write(on, sizeof(on));
+    if (!write(on, sizeof(on)))
+      {
+      trainman::log_error << "Failed initial on command" << std::endl;
+        return false;
+
+      }
+      trainman::log_debug << "Display Init Finished" << std::endl;
+    return true;
 }
 
 void ssd1306::clear()

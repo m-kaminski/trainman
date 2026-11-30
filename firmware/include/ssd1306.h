@@ -15,7 +15,7 @@ class ssd1306 : public trainman::display
 {
 public:
     static constexpr int WIDTH = 128;
-    static constexpr int HEIGHT = 32;
+    static constexpr int HEIGHT = 64;
     static constexpr int PAGES = HEIGHT / 8;
     static constexpr int BUFFER_SIZE = WIDTH * PAGES;
 
