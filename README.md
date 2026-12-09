@@ -27,6 +27,15 @@ cmake \
 Build command:
  ` cmake --build --preset pico2-debug `
 
+Force target reset
+```
+openocd \
+       -f interface/cmsis-dap.cfg \
+       -f target/rp2350.cfg \
+       -c "adapter speed 5000" \
+       -c "init; reset run; exit"
+```
+
 Flash command through Debug Link
  ```
 openocd \
