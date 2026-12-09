@@ -133,7 +133,7 @@ bool w5500_ethernet_server::write_impl( datagram &_datagram)
     }
     else
     {
-        trainman::log_error << "Sent " << sent << " bytes to " << _datagram.get_recipent_ip().str() << ":" << _datagram.get_recipient_udp_port() << std::endl;
+        trainman::log_debug << "Sent " << sent << " bytes to " << _datagram.get_recipent_ip().str() << ":" << _datagram.get_recipient_udp_port() << std::endl;
         return true;
     }
 }
