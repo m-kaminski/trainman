@@ -81,3 +81,27 @@ target_link_libraries(display_test PRIVATE
 pico_enable_stdio_usb(display_test 0)
 pico_enable_stdio_uart(display_test 1)
 pico_add_extra_outputs(display_test)
+
+# --------------------------------------------------
+# detector Test
+# --------------------------------------------------
+
+
+add_executable(detector_test
+    src/detector_test.cpp
+)
+
+target_include_directories(detector_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(detector_test PRIVATE
+    pico_stdlib
+    hardware_i2c
+    trainman_common
+)
+
+pico_enable_stdio_usb(detector_test 0)
+pico_enable_stdio_uart(detector_test 1)
+
+pico_add_extra_outputs(detector_test)
