@@ -34,6 +34,7 @@ add_executable(trainman_firmware
     src/main.cpp
     src/w5500_ethernet_server.cpp
     src/ssd1306.cpp
+    src/mcp23017.cpp
 )
 
 target_include_directories(trainman_firmware PRIVATE

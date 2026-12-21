@@ -9,6 +9,7 @@
 #include "hardware/i2c.h"
 
 #include "ssd1306.h"
+#include "mcp23017.h"
 
 #include "pico/stdlib.h"
 #include "hardware/watchdog.h"
@@ -124,7 +125,7 @@ int main()
 
     trainman::log_info << "Setting up I2C0 (for MCP32017)" << std::endl;
 
-    // Initialize I2C1 at 100 kHz.
+    // Initialize I2C0 at 100 kHz.
     i2c_init(i2c0, 100'000);
 
     gpio_set_function(SDA_PIN_I2C0, GPIO_FUNC_I2C);
@@ -145,17 +146,19 @@ int main()
     trainman::log_info << "Initializing ethernet driver" << std::endl;
 
     bool ethernet_status = ethernet->initialize();
-    if (ethernet_status) {
+    if (ethernet_status)
+    {
         trainman::log_info << "Ethernet OK" << std::endl;
     }
-    else 
+    else
     {
         trainman::log_error << "Ethernet initialization failed" << std::endl;
     }
     trainman::log_info << "Initializing display driver" << std::endl;
 
     bool display_status = display->init();
-    if (display_status) {
+    if (display_status)
+    {
         trainman::log_info << "Display OK" << std::endl;
 
         display->clear();
@@ -164,10 +167,11 @@ int main()
 
         if (!display->show())
         {
-            trainman::log_error << "SSD1306 update failed"<< std::endl;
+            trainman::log_error << "SSD1306 update failed" << std::endl;
         }
-
-    } else {
+    }
+    else
+    {
         trainman::log_error << "SSD1306 initialization failed" << std::endl;
     }
 
@@ -179,6 +183,49 @@ int main()
             sleep_ms(1000);
         }
     }
+
+    trainman::log_info << "Allocating MCP 23017" << std::endl;
+
+    // Both chips use the same I2C controller,
+    // but have different hardware addresses.
+    mcp23017 outputs(i2c0, 0x27);
+
+    // mcp23017 inputs(i2c0, 0x21);
+    int i = 0;
+
+    bool outputs_ok = outputs.init(0xff9f);
+    while (!outputs_ok && i < 10)
+    {
+        trainman::log_error << "MCP 23017 failed; retry in 1s" << std::endl;
+
+        sleep_ms(1000);
+        outputs_ok = outputs.init(0xff9f);
+        i++;
+    }
+    if (outputs_ok)
+    {
+
+        trainman::log_info << "MCP 23017 ready" << std::endl;
+    }
+    else
+    {
+        trainman::log_error << "MCP 23017 failed for good" << std::endl;
+    }
+
+    while (true)
+    {
+        if (outputs_ok)
+        {
+
+            trainman::log_info << "Write pins " << i << std::endl;
+            bool red = 1 && (i & 1);
+            outputs.write_pin(5, red);
+            outputs.write_pin(6, !red);
+            i++;
+        }
+        sleep_ms(1000);
+    }
+
     trainman::log_info << "Allocating watchdog timer driver" << std::endl;
     std::shared_ptr<trainman::module_control::watchdog_timer> watchdog(new watchdog_timer_pico(20000));
     trainman::log_info << "Timer driver ready" << std::endl;
