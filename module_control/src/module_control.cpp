@@ -5,6 +5,7 @@
 #include <sstream>
 #include "logger.h"
 
+const uint32_t heartbeat_print_interval = 30;
 void trainman::module_control::module_control::module_control_main_loop()
 {
 
@@ -85,14 +86,18 @@ void trainman::module_control::module_control::module_control_main_loop()
         // crossing.poll();
         // display.poll();
 
-        if (!(iteration % 1000))
+        if (!(iteration % heartbeat_print_interval))
         {
-            trainman::log_trace << "Heartbeat: " << iteration / 1000 << ", "
+            trainman::log_trace << "Heartbeat: " << iteration / heartbeat_print_interval << ", "
                                 << std::endl;
 
             for (auto &semaphore : module_self.get_semaphores())
             {
                 trainman::log_trace << semaphore << std::endl;
+            }
+            for (int i = 0 ; i != occupancy_detector_array->get_num_sensors() ; ++i) {
+                trainman::log_trace << "occupancy sensor " << i << " " 
+                << (occupancy_detector_array->get_detector(i).probe() ? "occupied" : "clear") << std::endl;
             }
             if (monitor)
             {

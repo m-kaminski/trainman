@@ -44,6 +44,54 @@ public:
         return timespan_ms;
     }
 };
+
+class aztrax_ir_detector : public trainman::module_control::occupancy_detector
+{
+public:
+    aztrax_ir_detector(uint8_t &_gp_pin) : gp_pin(_gp_pin)
+    {
+
+        gpio_init(gp_pin);
+        gpio_set_dir(gp_pin, GPIO_IN);
+
+        // Internal pull-up to 3.3 V.
+        // Open SSR contact = HIGH.
+        // Closed SSR contact = LOW.
+        gpio_pull_up(gp_pin);
+    }
+    virtual bool probe() const
+    {
+        bool occupied = !gpio_get(gp_pin);
+        return gp_pin;
+    }
+
+private:
+    uint8_t gp_pin;
+};
+
+class aztrax_ssr6_gpio : public trainman::module_control::occupancy_detector_array
+{
+public:
+    aztrax_ssr6_gpio()
+    {
+    }
+    virtual const trainman::module_control::occupancy_detector &get_detector(uint32_t sensor_id) const
+    {
+        return detectors[sensor_id];
+    }
+    virtual uint32_t get_num_sensors() const
+    {
+        return detectors.size();
+    }
+    void add_detector(uint8_t gp_pin)
+    {
+        detectors.emplace_back(gp_pin);
+    }
+
+private:
+    std::vector<aztrax_ir_detector> detectors;
+};
+
 // --------------------------------------------------
 // Application entry point
 // --------------------------------------------------
@@ -55,11 +103,11 @@ int main()
     sleep_ms(100);
     trainman::log_info << "Trainman Boot..." << std::endl;
     trainman::log_debug << "2s wait to stabilize peripheral voltage" << std::endl;
-    
+
     sleep_ms(2000);
 
     // Initialize I2C1 at 100 kHz.
-    i2c_init(i2c1, 100'000);
+    i2c_init(i2c1, 400'000);
 
     gpio_set_function(SDA_PIN, GPIO_FUNC_I2C);
     gpio_set_function(SCL_PIN, GPIO_FUNC_I2C);
@@ -104,14 +152,24 @@ int main()
     }
     trainman::log_info << "Allocating watchdog timer driver" << std::endl;
     std::shared_ptr<trainman::module_control::watchdog_timer> watchdog(new watchdog_timer_pico(20000));
+    trainman::log_info << "Timer driver ready" << std::endl;
 
     watchdog->update();
 
     trainman::log_info << "Allocating time abstraction" << std::endl;
     std::shared_ptr<trainman::module_control::time_abstraction> time_abs(new time_abstraction_pico);
+    trainman::log_info << "Time abstraction ready" << std::endl;
+
+    trainman::log_info << "Allocating occupancy detector array" << std::endl;
+    auto _det_array = new aztrax_ssr6_gpio;
+    _det_array->add_detector(6);
+    _det_array->add_detector(7);
+
+    std::shared_ptr<trainman::module_control::occupancy_detector_array> ir_detector_array(_det_array);
+    trainman::log_info << "Occupancy detector array driver ready" << std::endl;
 
     trainman::log_info << "Initializing module control" << std::endl;
-    trainman::module_control::module_control module(ethernet, display, watchdog, time_abs);
+    trainman::module_control::module_control module(ethernet, display, watchdog, time_abs, ir_detector_array);
 
     module.module_control_main_loop();
 }
