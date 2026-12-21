@@ -55,7 +55,7 @@ namespace trainman
             ::trainman::module module_self;
 
             void send_semaphore_data(std::pair<trainman::ip_address, trainman::udp_port> ip_udp);
-            void update_display();
+            void update_display(std::uint32_t iteration);
         };
     }
 }

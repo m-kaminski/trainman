@@ -116,13 +116,13 @@ void trainman::module_control::module_control::module_control_main_loop()
             }
         }
 
-        update_display();
+        update_display(iteration);
 
         ++iteration;
         time_abs->wait_ms(1);
     }
 }
-void trainman::module_control::module_control::update_display()
+void trainman::module_control::module_control::update_display(std::uint32_t iteration)
 {
 
     display->clear();
@@ -141,6 +141,11 @@ void trainman::module_control::module_control::update_display()
     {
         display->text(0, 22, "Connecting...");
     }
+    std::stringstream ss;
+    ss << iteration;
+            display->text(0, 30, ss.str().c_str());
+
+
     if (!display->show())
     {
         trainman::log_error << "SSD1306 update failed"<< std::endl;
