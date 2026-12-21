@@ -96,6 +96,46 @@ private:
     std::vector<aztrax_ir_detector> detectors;
 };
 
+class mcp23017_light : public trainman::module_control::light
+{
+public:
+    mcp23017_light(mcp23017 *_expander, uint8_t _port) : expander(_expander), port(_port) {}
+    virtual const std::string &get_description() const
+    {
+        static const std::string res = "mcp23017";
+        return res;
+    }
+    virtual void set(bool setting)
+    {
+        expander->write_pin(port, setting);
+    }
+
+private:
+    mcp23017 *expander;
+    uint8_t port;
+};
+
+// generic abstraction for set of lights on the module
+class mcp23017_light_array : public trainman::module_control::light_array
+{
+public:
+    virtual trainman::module_control::light &get_light(uint32_t light_id)
+    {
+        return lights[light_id];
+    }
+    virtual uint32_t get_num_lights() const
+    {
+        return lights.size();
+    }
+    void add_light(mcp23017 *_expander, uint8_t _port)
+    {
+        lights.emplace_back(_expander, _port);
+    }
+
+private:
+    std::vector<mcp23017_light> lights;
+};
+
 // --------------------------------------------------
 // Application entry point
 // --------------------------------------------------
@@ -136,8 +176,6 @@ int main()
 
     trainman::log_info << "Allocating ethernet driver" << std::endl;
     std::shared_ptr<trainman::server> ethernet(new trainman::w5500_ethernet_server);
-
-    // Reset the MCU if the main loop stalls for 2 s.
 
     trainman::log_info << "Allocating display driver" << std::endl;
 
@@ -186,20 +224,16 @@ int main()
 
     trainman::log_info << "Allocating MCP 23017" << std::endl;
 
-    // Both chips use the same I2C controller,
-    // but have different hardware addresses.
-    mcp23017 outputs(i2c0, 0x27);
-
-    // mcp23017 inputs(i2c0, 0x21);
+    mcp23017 outputs(i2c0, 0x27); // can have multiple chips under the same controller
     int i = 0;
 
-    bool outputs_ok = outputs.init(0xff9f);
-    while (!outputs_ok && i < 10)
+    bool outputs_ok = outputs.init(0);
+    while (!outputs_ok && i < 5)
     {
         trainman::log_error << "MCP 23017 failed; retry in 1s" << std::endl;
 
         sleep_ms(1000);
-        outputs_ok = outputs.init(0xff9f);
+        outputs_ok = outputs.init(0);
         i++;
     }
     if (outputs_ok)
@@ -212,20 +246,7 @@ int main()
         trainman::log_error << "MCP 23017 failed for good" << std::endl;
     }
 
-    while (true)
-    {
-        if (outputs_ok)
-        {
-
-            trainman::log_info << "Write pins " << i << std::endl;
-            bool red = 1 && (i & 1);
-            outputs.write_pin(5, red);
-            outputs.write_pin(6, !red);
-            i++;
-        }
-        sleep_ms(1000);
-    }
-
+    // Reset the MCU if the main loop stalls for 2 s.
     trainman::log_info << "Allocating watchdog timer driver" << std::endl;
     std::shared_ptr<trainman::module_control::watchdog_timer> watchdog(new watchdog_timer_pico(20000));
     trainman::log_info << "Timer driver ready" << std::endl;
@@ -236,8 +257,20 @@ int main()
     std::shared_ptr<trainman::module_control::time_abstraction> time_abs(new time_abstraction_pico);
     trainman::log_info << "Time abstraction ready" << std::endl;
 
+    trainman::log_info << "Allocating Light Array Abstraction abstraction" << std::endl;
+    auto _light_array = new mcp23017_light_array;
+                                       ///TEMPORARY HARD LINKAGE; MAKE THIS CONFIGURABLE
+    _light_array->add_light(&outputs, 7);
+    _light_array->add_light(&outputs, 6);
+    _light_array->add_light(&outputs, 5);
+
+    std::shared_ptr<trainman::module_control::light_array> light_array(_light_array);
+
+    trainman::log_info << "Light Array Abstraction abstraction ready" << std::endl;
+
     trainman::log_info << "Allocating occupancy detector array" << std::endl;
     auto _det_array = new aztrax_ssr6_gpio;
+                                       ///TEMPORARY HARD LINKAGE; MAKE THIS CONFIGURABLE
     _det_array->add_detector(6);
     _det_array->add_detector(7);
 
@@ -246,7 +279,7 @@ int main()
     trainman::log_info << "ALL SYSTEMS GO" << std::endl;
 
     trainman::log_info << "Initializing module control" << std::endl;
-    trainman::module_control::module_control module(ethernet, display, watchdog, time_abs, ir_detector_array);
+    trainman::module_control::module_control module(ethernet, display, watchdog, time_abs, ir_detector_array, light_array);
 
     module.module_control_main_loop();
 }

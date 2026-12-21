@@ -8,6 +8,16 @@ class mcp23017 {
 public:
     mcp23017(i2c_inst_t* bus, uint8_t address);
 
+    // Direction Mask:
+    // 0x0000 = All pins as outputs
+    // 0xffff = All pins as inputs
+    // 0xff00 = Bank A outputs, bank B inputs
+    // 0x00ff = Bank A inputs, bank B outputs
+    // Pullup mask:
+    // bit 1 = pullup
+    // Initial outputs
+    // Bit 1 = high
+    // Bit 0 = low
     bool init(
         uint16_t direction_mask = 0xffff,
         uint16_t pullup_mask = 0x0000,

@@ -38,6 +38,11 @@ void trainman::module_control::module_control::module_control_main_loop()
                     {
                         s1->set_aspect(msg->message.set_train_semaphore.get_light_color(),
                                        msg->message.set_train_semaphore.get_light_state().get_state());
+
+                                       ///TEMPORARY HARD LINKAGE; MAKE THIS CONFIGURABLE
+                        light_array->get_light((int)msg->message.set_train_semaphore.get_light_color()-1)
+                            .set(msg->message.set_train_semaphore.get_light_state().get_state());
+                        
                     }
                     else
                     {

@@ -53,107 +53,53 @@ bool mcp23017::write_register16(
         timeout_us
     );
 
-    printf(
-        "write_register16(0x%02x, 0x%04x): %d\n",
-        static_cast<unsigned>(reg),
-        static_cast<unsigned>(value),
-        result
-    );
-
     return result == static_cast<int>(sizeof(data));
+
 }
 
-   bool mcp23017::read_register16(
+bool mcp23017::read_register16(
     uint8_t reg,
-    uint16_t& value
-) {
+    uint16_t &value)
+{
     uint8_t data[2] = {};
 
-    const uint64_t start_us = time_us_64();
-
-    // Select the internal MCP23017 register.
-    // true: retain control of the I2C bus,
-    // allowing a repeated START for the read.
+    // Set the MCP23017 internal register pointer.
+    // true: omit STOP so that the following read
+    // starts with a repeated START condition.
     const int written = i2c_write_timeout_us(
         bus_,
         address_,
         &reg,
         1,
         true,
-        timeout_us
-    );
+        timeout_us);
 
-    const uint64_t selected_us = time_us_64();
-
-    if (written != 1) {
-        printf(
-            "[MCP23017 0x%02x] "
-            "READ reg=0x%02x SELECT FAILED: "
-            "result=%d elapsed=%llu us\n",
-            static_cast<unsigned>(address_),
-            static_cast<unsigned>(reg),
-            written,
-            static_cast<unsigned long long>(
-                selected_us - start_us
-            )
-        );
-
+    if (written != 1)
+    {
         return false;
     }
 
     // Read two consecutive registers.
-    // First byte: bank A.
-    // Second byte: bank B.
-    // false: generate STOP after reception.
+    // First byte corresponds to bank A.
+    // Second byte corresponds to bank B.
+    // false: generate STOP after the read.
     const int received = i2c_read_timeout_us(
         bus_,
         address_,
         data,
         sizeof(data),
         false,
-        timeout_us
-    );
+        timeout_us);
 
-    const uint64_t finished_us = time_us_64();
-
-    if (received != static_cast<int>(sizeof(data))) {
-        printf(
-            "[MCP23017 0x%02x] "
-            "READ reg=0x%02x RECEIVE FAILED: "
-            "result=%d elapsed=%llu us\n",
-            static_cast<unsigned>(address_),
-            static_cast<unsigned>(reg),
-            received,
-            static_cast<unsigned long long>(
-                finished_us - selected_us
-            )
-        );
-
+    if (received != static_cast<int>(sizeof(data)))
+    {
         return false;
     }
 
-    // Assemble the two bytes explicitly.
-    // Independent of native CPU endianness.
+    // Combine the two 8-bit banks into one
+    // 16-bit logical GPIO port.
     value = static_cast<uint16_t>(data[0]) |
             (static_cast<uint16_t>(data[1]) << 8);
-
-    printf(
-        "[MCP23017 0x%02x] "
-        "READ reg=0x%02x SUCCESS: "
-        "A=0x%02x B=0x%02x value=0x%04x "
-        "select=%llu us receive=%llu us\n",
-        static_cast<unsigned>(address_),
-        static_cast<unsigned>(reg),
-        static_cast<unsigned>(data[0]),
-        static_cast<unsigned>(data[1]),
-        static_cast<unsigned>(value),
-        static_cast<unsigned long long>(
-            selected_us - start_us
-        ),
-        static_cast<unsigned long long>(
-            finished_us - selected_us
-        )
-    );
 
     return true;
 }

@@ -36,13 +36,32 @@ namespace trainman
             virtual uint32_t get_num_sensors() const = 0;
         };
 
+        class light
+        {
+        public:
+            virtual const std::string & get_description() const = 0;
+            virtual void set(bool setting) = 0;
+        };
+
+        // generic abstraction for set of lights on the module
+        class light_array
+        {
+        public:
+            virtual light & get_light(uint32_t light_id) = 0;
+            virtual uint32_t get_num_lights() const = 0;
+        };
+
         class module_control
         {
         public:
             module_control(std::shared_ptr<trainman::server> _server, std::shared_ptr<trainman::display> _display, 
                         std::shared_ptr<watchdog_timer> _watchdog, std::shared_ptr<time_abstraction> _time,
-                        std::shared_ptr<trainman::module_control::occupancy_detector_array> _occupancy_detector_array)
-                : server(_server), display(_display), watchdog(_watchdog), time_abs(_time), occupancy_detector_array(_occupancy_detector_array) {}
+                        std::shared_ptr<trainman::module_control::occupancy_detector_array> _occupancy_detector_array,
+                        std::shared_ptr<trainman::module_control::light_array> _light_array
+                        )
+                : server(_server), display(_display), watchdog(_watchdog), time_abs(_time), 
+                occupancy_detector_array(_occupancy_detector_array), light_array(_light_array)
+                {}
 
             void module_control_main_loop();
 
@@ -52,6 +71,7 @@ namespace trainman
             std::shared_ptr<watchdog_timer> watchdog;
             std::shared_ptr<time_abstraction> time_abs;
             std::shared_ptr<trainman::module_control::occupancy_detector_array> occupancy_detector_array;
+            std::shared_ptr<trainman::module_control::light_array> light_array;
             ::trainman::module module_self;
 
             void send_semaphore_data(std::pair<trainman::ip_address, trainman::udp_port> ip_udp);
