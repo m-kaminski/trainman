@@ -5,7 +5,7 @@
 #include <sstream>
 #include "logger.h"
 
-const uint32_t heartbeat_print_interval = 30;
+const uint32_t heartbeat_print_interval = 100;
 void trainman::module_control::module_control::module_control_main_loop()
 {
 
@@ -96,7 +96,7 @@ void trainman::module_control::module_control::module_control_main_loop()
                 trainman::log_trace << semaphore << std::endl;
             }
             for (int i = 0 ; i != occupancy_detector_array->get_num_sensors() ; ++i) {
-                trainman::log_trace << "occupancy sensor " << i << " " 
+                trainman::log_trace << "Track occupancy sensor " << i << " " 
                 << (occupancy_detector_array->get_detector(i).probe() ? "occupied" : "clear") << std::endl;
             }
             if (monitor)
@@ -139,11 +139,11 @@ void trainman::module_control::module_control::update_display()
     }
     else
     {
-        display->text(0, 22, "Booting...");
+        display->text(0, 22, "Connecting...");
     }
     if (!display->show())
     {
-        printf("SSD1306 update failed\n");
+        trainman::log_error << "SSD1306 update failed"<< std::endl;
     }
 }
 

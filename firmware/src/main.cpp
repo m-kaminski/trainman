@@ -17,8 +17,11 @@
 #include "module_control.h"
 #include "hardware/uart.h"
 
-constexpr uint SDA_PIN = 2;
-constexpr uint SCL_PIN = 3;
+constexpr uint SDA_PIN_I2C1 = 2;
+constexpr uint SCL_PIN_I2C1 = 3;
+
+constexpr uint SDA_PIN_I2C0 = 4;
+constexpr uint SCL_PIN_I2C0 = 5;
 
 class watchdog_timer_pico : public trainman::module_control::watchdog_timer
 {
@@ -62,7 +65,7 @@ public:
     virtual bool probe() const
     {
         bool occupied = !gpio_get(gp_pin);
-        return gp_pin;
+        return occupied;
     }
 
 private:
@@ -102,22 +105,34 @@ int main()
 
     sleep_ms(100);
     trainman::log_info << "Trainman Boot..." << std::endl;
-    trainman::log_debug << "2s wait to stabilize peripheral voltage" << std::endl;
+    trainman::version::print_header("Embedded MCU Firmware");
 
-    sleep_ms(2000);
+    trainman::log_debug << "1s wait to stabilize peripheral voltage" << std::endl;
 
-    // Initialize I2C1 at 100 kHz.
+    sleep_ms(1000);
+    trainman::log_info << "Setting up I2C1 (for SSD1306)" << std::endl;
+    // Initialize I2C1 at 400 kHz.
     i2c_init(i2c1, 400'000);
 
-    gpio_set_function(SDA_PIN, GPIO_FUNC_I2C);
-    gpio_set_function(SCL_PIN, GPIO_FUNC_I2C);
+    gpio_set_function(SDA_PIN_I2C1, GPIO_FUNC_I2C);
+    gpio_set_function(SCL_PIN_I2C1, GPIO_FUNC_I2C);
 
     // Weak internal pull-ups.
     // External/onboard pull-ups still recommended.
-    gpio_pull_up(SDA_PIN);
-    gpio_pull_up(SCL_PIN);
+    gpio_pull_up(SDA_PIN_I2C1);
+    gpio_pull_up(SCL_PIN_I2C1);
 
-    trainman::version::print_header("Embedded MCU Firmware");
+    trainman::log_info << "Setting up I2C0 (for MCP32017)" << std::endl;
+
+    // Initialize I2C1 at 100 kHz.
+    i2c_init(i2c0, 100'000);
+
+    gpio_set_function(SDA_PIN_I2C0, GPIO_FUNC_I2C);
+    gpio_set_function(SCL_PIN_I2C0, GPIO_FUNC_I2C);
+
+    gpio_pull_up(SDA_PIN_I2C0);
+    gpio_pull_up(SCL_PIN_I2C0);
+
     trainman::log_info << "Allocating ethernet driver" << std::endl;
     std::shared_ptr<trainman::server> ethernet(new trainman::w5500_ethernet_server);
 
@@ -129,21 +144,35 @@ int main()
 
     trainman::log_info << "Initializing ethernet driver" << std::endl;
 
-    if (!ethernet->initialize())
+    bool ethernet_status = ethernet->initialize();
+    if (ethernet_status) {
+        trainman::log_info << "Ethernet OK" << std::endl;
+    }
+    else 
     {
         trainman::log_error << "Ethernet initialization failed" << std::endl;
-        while (true)
-        {
-
-            sleep_ms(1000);
-        }
     }
-    //    watchdog->update();
     trainman::log_info << "Initializing display driver" << std::endl;
 
-    if (!display->init())
-    {
+    bool display_status = display->init();
+    if (display_status) {
+        trainman::log_info << "Display OK" << std::endl;
+
+        display->clear();
+
+        display->text(0, 0, "TRAINMAN Starting");
+
+        if (!display->show())
+        {
+            trainman::log_error << "SSD1306 update failed"<< std::endl;
+        }
+
+    } else {
         trainman::log_error << "SSD1306 initialization failed" << std::endl;
+    }
+
+    if (!ethernet_status || !display_status)
+    {
         while (true)
         {
 
@@ -167,6 +196,7 @@ int main()
 
     std::shared_ptr<trainman::module_control::occupancy_detector_array> ir_detector_array(_det_array);
     trainman::log_info << "Occupancy detector array driver ready" << std::endl;
+    trainman::log_info << "ALL SYSTEMS GO" << std::endl;
 
     trainman::log_info << "Initializing module control" << std::endl;
     trainman::module_control::module_control module(ethernet, display, watchdog, time_abs, ir_detector_array);

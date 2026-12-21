@@ -318,15 +318,15 @@ bool w5500_ethernet_server::initializeHardware()
 void diagnose_phy() {
     const uint8_t phy = getPHYCFGR();
 
-    std::printf("PHYCFGR = 0x%02X\n", phy);
-    std::printf("PHY reset released: %s\n",
-                (phy & 0x80) ? "YES" : "NO");
-    std::printf("Mode source: %s\n",
-                (phy & 0x40) ? "REGISTER" : "HARDWARE");
-    std::printf("Operating mode: %u\n",
-                (phy >> 3) & 0x07);
-    std::printf("Link: %s\n",
-                (phy & 0x01) ? "UP" : "DOWN");
+trainman::log_debug << "PHYCFGR = " << ( (int)phy) << std::endl;
+    trainman::log_debug << "PHY reset released: "<<(
+                (phy & 0x80) ? "YES" : "NO" )<< std::endl;
+    trainman::log_debug << "Mode source: "<<(
+                (phy & 0x40) ? "REGISTER" : "HARDWARE")<< std::endl;
+    trainman::log_debug << "Operating mode: "<< (
+                (phy >> 3) & 0x07 )<< std::endl;
+    trainman::log_debug << "Link: "<<(
+                (phy & 0x01) ? "UP" : "DOWN") << std::endl;
 }
 
 void restart_phy() {
