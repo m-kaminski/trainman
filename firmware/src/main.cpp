@@ -52,31 +52,32 @@ public:
 class aztrax_ir_detector : public trainman::module_control::occupancy_detector
 {
 public:
-    aztrax_ir_detector(uint8_t &_gp_pin) : gp_pin(_gp_pin)
+    aztrax_ir_detector(mcp23017 *_expander, uint8_t &_gp_pin) : gp_pin(_gp_pin), expander(_expander)
     {
-
-        gpio_init(gp_pin);
-        gpio_set_dir(gp_pin, GPIO_IN);
-
-        // Internal pull-up to 3.3 V.
-        // Open SSR contact = HIGH.
-        // Closed SSR contact = LOW.
-        gpio_pull_up(gp_pin);
     }
     virtual bool probe() const
     {
-        bool occupied = !gpio_get(gp_pin);
-        return occupied;
+
+        bool occupied = true;
+        bool read_res = expander->read_pin(gp_pin, occupied);
+        if (!read_res)
+        {
+            trainman::log_error << "Failed to read GP Pin" << gp_pin << std::endl;
+        }
+        //! gpio_get(gp_pin);
+        return !occupied;
     }
 
 private:
+    mcp23017 *expander;
+
     uint8_t gp_pin;
 };
 
 class aztrax_ssr6_gpio : public trainman::module_control::occupancy_detector_array
 {
 public:
-    aztrax_ssr6_gpio()
+    aztrax_ssr6_gpio(mcp23017 *_expander) : expander(_expander)
     {
     }
     virtual const trainman::module_control::occupancy_detector &get_detector(uint32_t sensor_id) const
@@ -89,17 +90,23 @@ public:
     }
     void add_detector(uint8_t gp_pin)
     {
-        detectors.emplace_back(gp_pin);
+        detectors.emplace_back(expander, gp_pin);
     }
 
 private:
+    mcp23017 *expander;
+
     std::vector<aztrax_ir_detector> detectors;
 };
 
 class mcp23017_light : public trainman::module_control::light
 {
 public:
-    mcp23017_light(mcp23017 *_expander, uint8_t _port) : expander(_expander), port(_port) {}
+    mcp23017_light(mcp23017 *_expander, uint8_t _port) : expander(_expander), port(_port)
+    {
+
+        expander->write_pin(port, false);
+    }
     virtual const std::string &get_description() const
     {
         static const std::string res = "mcp23017";
@@ -119,6 +126,7 @@ private:
 class mcp23017_light_array : public trainman::module_control::light_array
 {
 public:
+    mcp23017_light_array(mcp23017 *_expander) : expander(_expander) {}
     virtual trainman::module_control::light &get_light(uint32_t light_id)
     {
         return lights[light_id];
@@ -127,13 +135,14 @@ public:
     {
         return lights.size();
     }
-    void add_light(mcp23017 *_expander, uint8_t _port)
+    void add_light(uint8_t _port)
     {
-        lights.emplace_back(_expander, _port);
+        lights.emplace_back(expander, _port);
     }
 
 private:
     std::vector<mcp23017_light> lights;
+    mcp23017 *expander;
 };
 
 // --------------------------------------------------
@@ -227,28 +236,14 @@ int main()
     mcp23017 outputs(i2c0, 0x27); // can have multiple chips under the same controller
     int i = 0;
 
-    bool outputs_ok = outputs.init(0);
-    while (!outputs_ok && i < 5)
-    {
-        trainman::log_error << "MCP 23017 failed; retry in 1s" << std::endl;
-
-        sleep_ms(1000);
-        outputs_ok = outputs.init(0);
-        i++;
-    }
-    if (outputs_ok)
-    {
-
-        trainman::log_info << "MCP 23017 ready" << std::endl;
-    }
-    else
-    {
-        trainman::log_error << "MCP 23017 failed for good" << std::endl;
-    }
+    bool outputs_ok = outputs.init(0b0111'1111'0000'0001,
+                                   0b0111'1111'0000'0001,
+                                   0b1000'0000'1111'1110);
 
     // Reset the MCU if the main loop stalls for 2 s.
-    trainman::log_info << "Allocating watchdog timer driver" << std::endl;
-    std::shared_ptr<trainman::module_control::watchdog_timer> watchdog(new watchdog_timer_pico(20000));
+    trainman::log_info
+        << "Allocating watchdog timer driver" << std::endl;
+    std::shared_ptr<trainman::module_control::watchdog_timer> watchdog(new watchdog_timer_pico(1000));
     trainman::log_info << "Timer driver ready" << std::endl;
 
     watchdog->update();
@@ -258,21 +253,30 @@ int main()
     trainman::log_info << "Time abstraction ready" << std::endl;
 
     trainman::log_info << "Allocating Light Array Abstraction abstraction" << std::endl;
-    auto _light_array = new mcp23017_light_array;
-                                       ///TEMPORARY HARD LINKAGE; MAKE THIS CONFIGURABLE
-    _light_array->add_light(&outputs, 7);
-    _light_array->add_light(&outputs, 6);
-    _light_array->add_light(&outputs, 5);
+    auto _light_array = new mcp23017_light_array(&outputs);
+    /// TEMPORARY HARD LINKAGE; MAKE THIS CONFIGURABLE
+    _light_array->add_light(1);
+    _light_array->add_light(2);
+    _light_array->add_light(3);
+    _light_array->add_light(4);
+    _light_array->add_light(5);
+    _light_array->add_light(6);
 
     std::shared_ptr<trainman::module_control::light_array> light_array(_light_array);
 
     trainman::log_info << "Light Array Abstraction abstraction ready" << std::endl;
 
     trainman::log_info << "Allocating occupancy detector array" << std::endl;
-    auto _det_array = new aztrax_ssr6_gpio;
-                                       ///TEMPORARY HARD LINKAGE; MAKE THIS CONFIGURABLE
-    _det_array->add_detector(6);
-    _det_array->add_detector(7);
+    auto _det_array = new aztrax_ssr6_gpio(&outputs);
+    /// TEMPORARY HARD LINKAGE; MAKE THIS CONFIGURABLE
+    _det_array->add_detector(8);
+    _det_array->add_detector(9);
+    _det_array->add_detector(10);
+    _det_array->add_detector(11);
+    _det_array->add_detector(12);
+    _det_array->add_detector(13);
+    _det_array->add_detector(14);
+    _det_array->add_detector(0);
 
     std::shared_ptr<trainman::module_control::occupancy_detector_array> ir_detector_array(_det_array);
     trainman::log_info << "Occupancy detector array driver ready" << std::endl;

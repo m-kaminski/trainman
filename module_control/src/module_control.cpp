@@ -5,7 +5,7 @@
 #include <sstream>
 #include "logger.h"
 
-const uint32_t heartbeat_print_interval = 100;
+const uint32_t heartbeat_print_interval = 20;
 void trainman::module_control::module_control::module_control_main_loop()
 {
 
@@ -40,7 +40,12 @@ void trainman::module_control::module_control::module_control_main_loop()
                                        msg->message.set_train_semaphore.get_light_state().get_state());
 
                                        ///TEMPORARY HARD LINKAGE; MAKE THIS CONFIGURABLE
+                        if (s1->get_semaphore_id() %2)
                         light_array->get_light((int)msg->message.set_train_semaphore.get_light_color()-1)
+                            .set(msg->message.set_train_semaphore.get_light_state().get_state());
+                        else
+
+                        light_array->get_light((int)msg->message.set_train_semaphore.get_light_color()-1+3)
                             .set(msg->message.set_train_semaphore.get_light_state().get_state());
                         
                     }
@@ -150,6 +155,11 @@ void trainman::module_control::module_control::update_display(std::uint32_t iter
     ss << iteration;
             display->text(0, 30, ss.str().c_str());
 
+            for (int i = 0 ; i != occupancy_detector_array->get_num_sensors() ; ++i) {
+                        display->text(i*15, 38, (occupancy_detector_array->get_detector(i).probe() ? "OC" : "CL"));
+
+                 
+            }
 
     if (!display->show())
     {
